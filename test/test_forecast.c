@@ -162,8 +162,40 @@ static void test_phone_rows(void)
 	assert(f.rows[2].gust == FORECAST_MISSING_U8);
 }
 
+static void test_drop_past(void)
+{
+	static Forecast f;
+
+	f = (Forecast){ .start = 7200, .count = 3 };
+	forecast_decode_labels(&f, "SUNNY|SUNNY\nCHANCE RAIN|CHC RAIN");
+	strcpy(f.condition, "FOG");
+	for (int i = 0; i < f.count; i++) {
+		f.rows[i].temp = 50 + i;
+		f.rows[i].label = i < 2 ? i : FORECAST_MISSING_U8;
+	}
+
+	/* Still the first hour, or a phone clock that runs ahead. */
+	forecast_drop_past(&f, 7200 + 3599);
+	forecast_drop_past(&f, 0);
+	assert(f.count == 3 && f.start == 7200);
+	assert(strcmp(f.condition, "FOG") == 0);
+
+	forecast_drop_past(&f, 10800);
+	assert(f.count == 2 && f.start == 10800 && f.rows[0].temp == 51);
+	assert(strcmp(f.condition, "CHANCE RAIN") == 0);
+
+	/* A row without a label has no condition. */
+	forecast_drop_past(&f, 14400 + 5);
+	assert(f.count == 1 && f.rows[0].temp == 52);
+	assert(f.condition[0] == '\0');
+
+	forecast_drop_past(&f, 18000);
+	assert(f.count == 0);
+}
+
 int main(void)
 {
+	test_drop_past();
 	test_phone_rows();
 	test_labels();
 	test_decode();

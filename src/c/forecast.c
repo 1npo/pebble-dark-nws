@@ -1,5 +1,6 @@
 #include "forecast.h"
 
+#include <stdio.h>
 #include <string.h>
 
 static int16_t read_int16(const uint8_t *p)
@@ -67,6 +68,28 @@ void forecast_decode_labels(Forecast *f, const char *text)
 			text++;
 		}
 	}
+}
+
+void forecast_drop_past(Forecast *f, time_t now)
+{
+	const long past = (long)(now - f->start) / 3600;
+
+	if (f->count == 0 || past <= 0) {
+		return;
+	}
+	if (past >= f->count) {
+		f->count = 0;
+		return;
+	}
+
+	f->count -= past;
+	f->start += past * 3600;
+	memmove(f->rows, f->rows + past, f->count * sizeof(f->rows[0]));
+
+	const uint8_t label = f->rows[0].label;
+
+	snprintf(f->condition, sizeof(f->condition), "%s",
+		 label < f->label_count ? f->labels[label].full : "");
 }
 
 const Label *forecast_new_label(const Forecast *f, int index)

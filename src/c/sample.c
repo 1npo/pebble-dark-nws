@@ -22,6 +22,7 @@ void sample_forecast(Forecast *f)
 	memset(f, 0, sizeof(*f));
 	f->start = now - now % 3600;
 	f->observed = now;
+	f->received = now;
 	strcpy(f->condition, "CLEAR");
 	f->count = FORECAST_ROWS;
 

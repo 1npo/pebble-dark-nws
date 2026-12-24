@@ -47,6 +47,7 @@ typedef struct {
 typedef struct {
 	time_t start; /* the hour of rows[0] */
 	time_t observed; /* 0 if there is no observation */
+	time_t received; /* when the phone sent it */
 	uint8_t flags;
 	char condition[40];
 	int count;
@@ -63,6 +64,12 @@ bool forecast_decode_rows(Forecast *f, const uint8_t *data, size_t len);
  * past FORECAST_LABELS are ignored.
  */
 void forecast_decode_labels(Forecast *f, const char *text);
+
+/*
+ * Drop the rows for hours before now, so that rows[0] is the current hour. The
+ * condition then comes from that row's label. Leaves no rows if all are past.
+ */
+void forecast_drop_past(Forecast *f, time_t now);
 
 /* The label of a row where the conditions change (or of row 0), else NULL. */
 const Label *forecast_new_label(const Forecast *f, int index);

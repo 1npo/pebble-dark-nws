@@ -2,11 +2,9 @@
 
 How to install and read the pebble-dark-nws watch app. To change its code, see the [developer guide](developer-guide.md).
 
-> [!IMPORTANT]
-> **In development (2026-12-23):** every number on screen is made-up sample weather. Don't plan your day by it.
-
 - [Install the app](#install-the-app)
 - [Read the screen](#read-the-screen)
+- [Loading, updating and errors](#loading-updating-and-errors)
 - [Use the buttons](#use-the-buttons)
 - [Location and privacy](#location-and-privacy)
 - [Troubleshooting](#troubleshooting)
@@ -32,7 +30,7 @@ You need a Pebble Time 2 paired with the Pebble phone app, and a computer with t
    pebble install --cloudpebble
    ```
 
-5. **Open pebble-dark-nws** from the app menu on the watch.
+5. **Open pebble-dark-nws** from the app menu on the watch, and allow location access if your phone asks.
 
 To upgrade, run `git pull` and repeat step 4. To remove it, delete the app in the Pebble phone app.
 
@@ -56,6 +54,7 @@ From the top:
 - A small circle in place of the arrow means calm, or no direction reported.
 - `--` means the value is unknown.
 - A leading `~` means the data is more than 2 hours old.
+- The current values come from a nearby weather station where it reports them, and from the forecast otherwise. So `NOW` can differ sharply from the next hour.
 
 The current conditions stay in place while you scroll.
 
@@ -79,6 +78,24 @@ How far right a value sits depends on the chart:
 | Wind | 0 and the highest speed, at least 20 mph |
 | Precipitation, thunder | 0% and 100% |
 
+## Loading, updating and errors
+
+The app asks for a new forecast when you open it, and on each new hour while it stays open. The watch keeps the last forecast, drops hours that have passed, and shows what is left while it waits.
+
+With a forecast on screen, a note takes the place of the five dots:
+
+| Note | Meaning |
+|---|---|
+| `UPDATING` | Waiting for the phone |
+| `NO PHONE` | The watch isn't connected to the phone, or no answer came within a minute |
+| `NO NETWORK` | The phone couldn't reach the weather service |
+| `NO LOCATION` | The phone couldn't find where you are |
+| `NO NWS` | You are outside the area NWS covers |
+| `NO DATA` | The weather service sent nothing usable |
+| `BAD CITY` | The city in the settings wasn't found. There is no settings page yet. |
+
+With no forecast to show (a first launch, or a saved one that has run out), the whole screen says `Loading…`, `No reply from the phone`, `No network`, `No location`, `Outside the area NWS covers`, `No weather data` or `City not found`.
+
 ## Use the buttons
 
 | Button | Does |
@@ -89,12 +106,7 @@ How far right a value sits depends on the chart:
 
 ## Location and privacy
 
-Although the watch shows sample data, the phone side of the app already runs when you open it:
-
-- It asks for your phone's location, and you may see a permission prompt.
-- It sends that location, rounded to 4 decimal places, to `api.weather.gov` to fetch the forecast.
-
-It sends nothing anywhere else. There is no settings page yet.
+Each time it updates, the app asks your phone for its location and sends it, rounded to 4 decimal places (about 10 m), to `api.weather.gov`. It sends nothing anywhere else. The watch stores the last forecast, not your location; the phone keeps the forecast addresses for that point for up to a day.
 
 ## Troubleshooting
 
@@ -103,13 +115,16 @@ It sends nothing anywhere else. There is no settings page yet.
 | `unrecognized -march target: native` during the build | Your shell exports `CFLAGS` for your computer. Build with `env -u CFLAGS pebble build`. |
 | `FileNotFoundError` naming `IosevkaTermNerdFont-Bold.ttf`, or `'NoneType' object has no attribute 'relpath'`, during the build | The font is missing from `resources/fonts/`. Add it, as in step 2 of [Install the app](#install-the-app). |
 | `pebble install --cloudpebble` reports an authentication error | Run `pebble login --cloudpebble`, then install again. |
-| The weather doesn't match outside | Expected: it is sample data. |
+| `NO LOCATION` | Turn on location on your phone, and allow the Pebble app to use it. |
+| `NO PHONE` or `No reply from the phone` | Check that the watch is connected in the Pebble phone app, then close and reopen the app. |
+| `NO NETWORK` | Check the phone's internet connection, then close and reopen the app. |
 
 To see the app's logs, run `pebble install --cloudpebble --logs`.
 
 ## Limitations
 
-- Live weather isn't shown yet.
-- No settings: °F and mph only.
+- No settings: °F, mph and the phone's location only.
+- No way to refresh by hand: close and reopen the app.
+- Hours are labeled in the watch's time zone.
 - Pebble Time 2 (`emery`) only.
 - NWS covers the US and its territories only.
