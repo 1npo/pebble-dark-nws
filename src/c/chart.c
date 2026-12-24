@@ -177,17 +177,13 @@ static int label_width(const char *text, GFont font)
 }
 
 /*
- * Draw the condition words beside a pill, and return where the line starts. In
- * order of preference: full before, full after, brief before with no
- * line, brief after, and then brief cut short on the wider side.
+ * Draw the condition words between the hour and the pill, and return where the
+ * line starts. PILL_X_MIN leaves room for any brief label, without a line.
  */
-static int draw_label(GContext *ctx, const Label *label, int pill_left,
-		      int pill_right, int y)
+static int draw_label(GContext *ctx, const Label *label, int pill_left, int y)
 {
 	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
-	int before = pill_left - LINE_GAP - LABEL_MIN_LINE - LABEL_GAP - LINE_X;
-	const int after_x = pill_right + LABEL_GAP;
-	const int after = SCREEN_W - after_x;
+	const int room = pill_left - LABEL_GAP - LINE_X;
 
 	if (!label) {
 		return LINE_X;
@@ -196,25 +192,18 @@ static int draw_label(GContext *ctx, const Label *label, int pill_left,
 	const char *text = label->full;
 	int width = label_width(text, font);
 
-	if (width > before && width > after && label->brief[0]) {
+	if (width > room && label->brief[0]) {
 		text = label->brief;
 		width = label_width(text, font);
-		before += LABEL_MIN_LINE + LABEL_GAP; /* no line needed */
 	}
-
-	const bool is_before = width <= before ||
-			       (width > after && before > after);
-	const int room = is_before ? before : after;
-
 	if (width > room) {
 		width = room;
 	}
 	graphics_draw_text(ctx, text, font,
-			   GRect(is_before ? LINE_X : after_x, y + LABEL_Y,
-				 width, LABEL_H),
+			   GRect(LINE_X, y + LABEL_Y, width, LABEL_H),
 			   GTextOverflowModeTrailingEllipsis,
 			   GTextAlignmentLeft, NULL);
-	return is_before ? LINE_X + width + LABEL_GAP : LINE_X;
+	return LINE_X + width + LABEL_GAP;
 }
 
 static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
@@ -241,8 +230,8 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 			   GTextOverflowModeWordWrap, GTextAlignmentRight,
 			   NULL);
 
-	const int line_x = draw_label(
-		ctx, forecast_new_label(s_forecast, index), x, x + width, y);
+	const int line_x =
+		draw_label(ctx, forecast_new_label(s_forecast, index), x, y);
 
 	if (x - LINE_GAP > line_x) {
 		graphics_context_set_stroke_color(ctx, COLOR_LINE);

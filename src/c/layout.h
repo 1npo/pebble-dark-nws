@@ -37,19 +37,18 @@
 #define CLOUD_W 12
 #define TIME_X 13
 #define TIME_W 32
-#define LINE_X 49
+#define LINE_X 51 /* also the left edge of the condition words */
 #define LINE_GAP 3
-#define PILL_X_MIN 54
-#define PILL_X_MAX 197 /* the right edge */
+#define PILL_X_MIN 103
+#define PILL_X_MAX 198 /* the right edge */
 #define PILL_H 18
 #define PILL_RADIUS 9
 #define PILL_ARROW_GAP 4
 
-/* Condition words on a row: before the pill if they fit, else after it. */
+/* Condition words on a row. The brief ones are up to 49 px wide. */
 #define LABEL_Y 0
 #define LABEL_H 16
 #define LABEL_GAP 3
-#define LABEL_MIN_LINE 4 /* the least line to leave before the pill */
 
 #define COLOR_LINE GColorLightGray
 #define COLOR_PILL_BORDER GColorDarkGray

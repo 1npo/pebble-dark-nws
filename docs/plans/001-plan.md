@@ -149,7 +149,7 @@ gust, `uint8` direction (0-7 for N to NW, 8 calm), `uint8` PoP, `uint8` thunder,
 phone converts to the chosen units. The watch opens a 2048 byte inbox.
 
 `FULL` is at most 27 characters. `BRIEF` is used when the pill leaves little
-room, and must be about as short as `CHC RAIN` (48 px in `GOTHIC_14`), such as
+room. It must be no wider than `CHC RAIN` (49 px in `GOTHIC_14`), such as
 `M CLDY`, `STORMS`, `SHWRS`. If there are more than 16 different labels, rows
 past the 16th get no label (255).
 
@@ -273,10 +273,11 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
 - Final layout: conditions 72 px (32%), title 16, 7 rows of 20. The temperature is
   `BITHAM_42_BOLD`. The condition uses `GOTHIC_18_BOLD` on up to two lines, or
   `GOTHIC_14_BOLD` on three. The cloud bar is x=0, w=12. Leader lines run from
-  x=49, and pills span x=54 to 197, with widths 38 (temperatures), 44 (wind) and
+  x=51, and pills span x=103 to 198, with widths 38 (temperatures), 44 (wind) and
   45 (percent). `layout.h` has the rest.
-- Row labels go before the pill if they fit, else after it; see `draw_label()` in
-  `chart.c`. "Now" became `NOW` to match the other text.
+- Second review: row labels always sit left of the pill, left justified in a column
+  at x=51 beside the hour. To leave room for them, pills start at x=103, so they
+  travel about 50-57 px instead of 98-105. "Now" became `NOW` to match the other text.
 - The title strip is white on black, with one dot per chart.
 - 24-hour labels are two digits (`09`, `15`).
 - The leading `~` for old data is already done, in `conditions.c`. It uses
