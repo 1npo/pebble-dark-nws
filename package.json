@@ -18,7 +18,14 @@
       "dummy"
     ],
     "resources": {
-      "media": []
+      "media": [
+        {
+          "type": "font",
+          "name": "FONT_TEMP_56",
+          "file": "fonts/Roboto-Bold.ttf",
+          "characterRegex": "[0-9]"
+        }
+      ]
     }
   }
 }

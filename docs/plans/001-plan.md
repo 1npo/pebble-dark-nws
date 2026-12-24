@@ -138,7 +138,7 @@ A missing value draws `--` at `x_min`, and doesn't count toward the range.
 | `StartTime` | Epoch seconds of row 0's hour |
 | `ObsTime` | Epoch seconds of the observation, 0 if none |
 | `Flags` | bit 0 metric, bit 1 thunder estimated |
-| `Condition` | String in capitals, at most 31 characters. No hyphens, which cause bad line breaks. |
+| `Condition` | String in capitals, at most 31 characters. Over 26, abbreviate as in `SLT CHC RAIN AND SNOW SHWRS`, or it is cut off. No hyphens, which cause bad line breaks. |
 | `Hours` | Byte array, 49 rows of 11 bytes (539) |
 | `Labels` | String, up to 16 lines of `FULL\|BRIEF` in capitals, separated by newlines |
 
@@ -278,6 +278,13 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
 - Second review: row labels always sit left of the pill, left justified in a column
   at x=51 beside the hour. To leave room for them, pills start at x=103, so they
   travel about 50-57 px instead of 98-105. "Now" became `NOW` to match the other text.
+- Third review: the top section is still 72 px, but now has the temperature with the
+  condition under it on the left, and dew point, wind and precipitation stacked on
+  the right in `GOTHIC_24_BOLD`. The temperature is Roboto Bold at 56 px (digits
+  40 px tall), bundled in `resources/fonts/` under the Apache License 2.0 as
+  `FONT_TEMP_56`, digits only; `conditions.c` draws the minus and degree signs. The
+  condition is one line of `GOTHIC_18_BOLD`, or two of `GOTHIC_14_BOLD`. This
+  replaces the top section described above.
 - The title strip is white on black, with one dot per chart.
 - 24-hour labels are two digits (`09`, `15`).
 - The leading `~` for old data is already done, in `conditions.c`. It uses
@@ -312,7 +319,8 @@ Read first: Shared context (NWS data and Watch message), chronoscape's
    decimals, falling back to the city setting. Add the `location` capability.
 5. Write `encode.js`: the message above, including the observation merge. Write
    `labels.js`: `shortForecast` to capitals, a full form of at most 27 characters
-   and a brief one, keeping "chance" (`CHC`) in both.
+   and a brief one, keeping "chance" (`CHC`) in both. Also shorten the current
+   `Condition`.
 6. Write `index.js`: refresh on `ready` and on `Request`, one in flight at a
    time, one retry on send. Add the message keys to `package.json`.
 7. Tests in Node: intervals spanning the start hour, `P1DT6H`, gaps, thunder

@@ -4,18 +4,31 @@
 
 #define SCREEN_W 200
 
-/* Conditions */
+/* Conditions: temperature and words on the left, the rest stacked on the right */
 #define COND_H 72
-#define COND_MARGIN 5
-#define COND_TEMP_Y (-4)
-#define COND_TEMP_H 48
-#define COND_TEXT_GAP 6
-#define COND_TEXT_H 42 /* centered in this, from the top */
-#define COND_ITEMS_Y 40
-#define COND_ITEMS_H 28
-#define COND_ITEMS_CENTER_Y 57
-#define COND_ICON_GAP 4
-#define COND_MIN_GAP 3 /* between items, before the gust is dropped */
+#define COND_MARGIN 6
+#define COND_COLUMN_GAP 6
+
+/* The digits, in FONT_TEMP_56. The minus and degree signs are drawn. */
+#define TEMP_TEXT_Y (-12)
+#define TEMP_TEXT_H 66
+#define TEMP_TOP 4 /* the top of the digits themselves */
+#define TEMP_DIGIT_H 40
+#define TEMP_MINUS_W 12
+#define TEMP_MINUS_H 5
+#define TEMP_SIGN_GAP 3
+#define TEMP_DEGREE_RADIUS 5
+
+#define COND_TEXT_Y 45
+#define COND_TEXT_H 28
+
+/* Dew point, wind and precipitation */
+#define ITEM_FIRST_Y 13 /* the center of the first */
+#define ITEM_STEP 23
+#define ITEM_TEXT_Y (-17) /* from the center */
+#define ITEM_TEXT_H 28
+#define ITEM_ICON_GAP 5
+#define ITEMS_MAX_W 74 /* the gust is dropped if they are wider */
 
 /* Chart title, relative to the chart layer */
 #define TITLE_H 16
