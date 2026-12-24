@@ -41,12 +41,12 @@ static void format(char *buf, size_t size, const char *fmt, int value)
 static void draw_condition(GContext *ctx)
 {
 	const int width = SCREEN_W - 2 * COND_MARGIN;
-	GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18);
+	GFont font = fonts_get_system_font(COND_FONT);
 	int y = COND_TEXT_Y;
 
 	if (text_size(s_forecast->condition, font).h > COND_TEXT_H) {
-		font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
-		y += 3;
+		font = fonts_get_system_font(COND_FONT_NARROW);
+		y += COND_NARROW_DROP;
 	}
 	draw_text(ctx, s_forecast->condition, font,
 		  GRect(COND_MARGIN, y, width, COND_TEXT_H),
@@ -56,7 +56,7 @@ static void draw_condition(GContext *ctx)
 /* Centered: "~" if the data is old, the sign, the digits, the degree, C or F */
 static void draw_temp(GContext *ctx, int temp)
 {
-	const GFont small_font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+	const GFont small_font = fonts_get_system_font(TEMP_SMALL_FONT);
 	const time_t updated = s_forecast->observed ? s_forecast->observed :
 						      s_forecast->received;
 	const bool stale = time(NULL) - updated > STALE_SECS;
@@ -81,8 +81,8 @@ static void draw_temp(GContext *ctx, int temp)
 
 	if (stale) {
 		draw_text(ctx, "~", small_font,
-			  GRect(x, middle + ITEM_TEXT_Y, tilde_w + 2,
-				ITEM_TEXT_H),
+			  GRect(x, middle + TEMP_SMALL_Y, tilde_w + 2,
+				TEMP_SMALL_H),
 			  GTextAlignmentLeft);
 		x += tilde_w + TEMP_SIGN_GAP;
 	}
@@ -102,22 +102,22 @@ static void draw_temp(GContext *ctx, int temp)
 	x += digits_w;
 
 	graphics_context_set_stroke_color(ctx, GColorBlack);
-	graphics_context_set_stroke_width(ctx, 3);
+	graphics_context_set_stroke_width(ctx, TEMP_DEGREE_STROKE);
 	graphics_draw_circle(
 		ctx, GPoint(x + degree_w / 2, TEMP_TOP + TEMP_DEGREE_RADIUS),
-		TEMP_DEGREE_RADIUS - 1);
+		TEMP_DEGREE_RADIUS - TEMP_DEGREE_STROKE / 2);
 	graphics_context_set_stroke_width(ctx, 1);
 	x += degree_w;
 
 	draw_text(ctx, unit, small_font,
-		  GRect(x, TEMP_UNIT_Y, unit_w + 2, ITEM_TEXT_H),
+		  GRect(x, TEMP_UNIT_Y, unit_w + 2, TEMP_SMALL_H),
 		  GTextAlignmentLeft);
 }
 
 /* Dew point, wind and precipitation, centered as a group. */
 static void draw_items(GContext *ctx, const HourRow *row)
 {
-	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+	const GFont font = fonts_get_system_font(ITEM_FONT);
 	const int icon_w = ICON_SIZE + ITEM_ICON_GAP;
 	const int wind = forecast_value(row, METRIC_WIND);
 	char text[3][12];
@@ -189,8 +189,7 @@ void conditions_update(void)
 void conditions_load(Layer *parent, const Forecast *forecast)
 {
 	s_forecast = forecast;
-	s_temp_font = fonts_load_custom_font(
-		resource_get_handle(RESOURCE_ID_FONT_TEMP_50));
+	s_temp_font = fonts_load_custom_font(resource_get_handle(TEMP_FONT));
 	s_layer = layer_create(GRect(0, 0, SCREEN_W, COND_H));
 	layer_set_update_proc(s_layer, update_proc);
 	layer_add_child(parent, s_layer);

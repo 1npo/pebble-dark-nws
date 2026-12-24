@@ -13,7 +13,7 @@
     "uuid": "14286147-bbf1-4fdd-b70b-a08779ca16b8",
     "sdkVersion": "3",
     "enableMultiJS": true,
-    "targetPlatforms": ["emery"],
+    "targetPlatforms": ["basalt", "diorite", "emery", "flint"],
     "watchapp": {
       "watchface": false
     },
@@ -51,7 +51,15 @@
           "type": "font",
           "name": "FONT_TEMP_50",
           "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
-          "characterRegex": "[0-9]"
+          "characterRegex": "[0-9]",
+          "targetPlatforms": ["emery"]
+        },
+        {
+          "type": "font",
+          "name": "FONT_TEMP_26",
+          "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
+          "characterRegex": "[0-9]",
+          "targetPlatforms": ["basalt", "diorite", "flint"]
         }
       ]
     }
