@@ -237,7 +237,7 @@ The version is `version` in `package.json`. There is no CI: releases are publish
 
 ## Publish to the app store
 
-`pebble publish` builds the app and uploads it to the Pebble Appstore. What goes in the listing is in [store/description.md](store/description.md).
+`pebble publish` builds the app and uploads it to the Pebble Appstore. The app is [listed there](https://apps.repebble.com/2133c47951fa4700a09a527e), and what goes in the listing is in [store/description.md](store/description.md). For a new version, follow [Later releases](#later-releases).
 
 > [!IMPORTANT]
 > Every `pebble publish` goes live at once. The tool marks uploads as published even without `--is-published`.
