@@ -256,7 +256,26 @@ and leader lines are visible outdoors, and the scroll step.
 
 ### Results
 
-_Not started._
+Built 2026-12-23 on `feat/ui`. Not yet reviewed on the watch.
+
+- Layout as planned, except: conditions values are at y=32, leader lines run from
+  x=49, and pills span x=54 to 197. Pill widths are 38 (temperatures), 44 (wind)
+  and 45 (percent). `layout.h` has the rest. Pills have a dark gray outline.
+- The title strip is white on black, with one dot per chart.
+- 24-hour labels are two digits (`09`, `15`).
+- The leading `~` for old data is already done, in `conditions.c`. It uses
+  `Forecast.observed`, or `start` when that is 0.
+- The wind arrow flips with `WIND_TURN` in `icons.c` (0 is from, 4 is toward).
+- `chart.c` and `conditions.c` always treat row 0 as now. Phase 3 must drop past
+  rows from the `Forecast` (or add an offset) and call `layer_mark_dirty`.
+- `sample.c` is what `main.c` shows. Phase 3 removes it.
+- Checked in the emulator: all 5 charts at the top, the temp chart after midnight
+  and at the end, wind and precipitation partly scrolled, Up and Down stopping at
+  the ends, 24-hour mode, `-12°`, `100%`, `25g40`, a two-line condition, stale
+  data, and all 8 arrows plus calm.
+- Not checked: the thunder and dew point charts at other scroll positions, which
+  share the same drawing code.
+- Nothing was cut; the day separator is in.
 
 ## Phase 2: Phone-side NWS data
 
