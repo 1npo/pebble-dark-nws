@@ -185,7 +185,7 @@ void conditions_load(Layer *parent, const Forecast *forecast)
 {
 	s_forecast = forecast;
 	s_temp_font = fonts_load_custom_font(
-		resource_get_handle(RESOURCE_ID_FONT_TEMP_52));
+		resource_get_handle(RESOURCE_ID_FONT_TEMP_50));
 	s_layer = layer_create(GRect(0, 0, SCREEN_W, COND_H));
 	layer_set_update_proc(s_layer, update_proc);
 	layer_add_child(parent, s_layer);

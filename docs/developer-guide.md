@@ -22,11 +22,13 @@ A watch app for the Pebble `emery` platform (200x228). The watch side is C with 
 
 ## Getting started
 
-You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc` and `clang-format`. There are no packages to install.
+You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc`, `clang-format`, and the font described in the [user guide](user-guide.md#install-the-app). There are no packages to install.
 
 ```sh
 git clone https://github.com/1npo/pebble-dark-nws.git
 cd pebble-dark-nws
+mkdir -p resources/fonts
+cp <path to>/IosevkaTermNerdFont-Bold.ttf resources/fonts/
 env -u CFLAGS pebble build                             # build/pebble-dark-nws.pbw
 for t in test/*.test.js; do node "$t" || break; done   # each file prints "ok"
 test/run-c-tests.sh                                    # prints "ok"
@@ -42,7 +44,7 @@ Use `env -u CFLAGS` if your shell exports host compiler flags: the ARM compiler 
 ```
 src/c/           watch code
 src/pkjs/        phone code: index.js, and one module per job in lib/
-resources/fonts/ Roboto Bold and its license
+resources/fonts/ the font you supply (gitignored; create it in a fresh clone)
 test/            Node tests, C tests, fake-phone.js and fixtures/
 docs/            these guides, screenshots/, and plans/ (the build plan; history once done)
 package.json     app metadata, message keys and resource list

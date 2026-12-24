@@ -30,8 +30,8 @@
       "media": [
         {
           "type": "font",
-          "name": "FONT_TEMP_52",
-          "file": "fonts/Roboto-Bold.ttf",
+          "name": "FONT_TEMP_50",
+          "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
           "characterRegex": "[0-9]"
         }
       ]

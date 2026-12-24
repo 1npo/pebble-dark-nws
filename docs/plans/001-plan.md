@@ -301,6 +301,11 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
 - Not checked: the thunder and dew point charts at other scroll positions, which
   share the same drawing code.
 - Nothing was cut; the day separator is in.
+- After phase 2 the user asked for IosevkaTerm Nerd Font instead of Roboto. The
+  temperature is now `FONT_TEMP_50`, from
+  `resources/fonts/IosevkaTermNerdFont-Bold.ttf` (digits 38 px tall). The file is
+  gitignored, so whoever builds the project supplies it. This replaces the Roboto
+  note above.
 
 ## Phase 2: Phone-side NWS data
 
