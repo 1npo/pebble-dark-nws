@@ -1,0 +1,204 @@
+# Developer guide
+
+How to build, test and change pebble-dark-nws. To install and use it, see the [user guide](user-guide.md).
+
+- [Overview](#overview)
+- [Getting started](#getting-started)
+- [Repository layout](#repository-layout)
+- [Architecture](#architecture)
+- [How to make changes](#how-to-make-changes)
+- [Testing](#testing)
+- [Code conventions](#code-conventions)
+- [Build and release](#build-and-release)
+- [Debugging](#debugging)
+- [Gotchas](#gotchas)
+- [LLM prompts](#llm-prompts)
+
+## Overview
+
+A watch app for the Pebble `emery` platform (200x228). The watch side is C with the Pebble SDK; the phone side is ES5 JavaScript (PebbleKit JS) that fetches NWS data.
+
+**Note (2026-12-23):** the two sides aren't connected yet. `main.c` shows `sample.c`, and the watch ignores what the phone sends.
+
+## Getting started
+
+You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc` and `clang-format`. There are no packages to install.
+
+```sh
+git clone https://github.com/1npo/pebble-dark-nws.git
+cd pebble-dark-nws
+env -u CFLAGS pebble build                             # build/pebble-dark-nws.pbw
+for t in test/*.test.js; do node "$t" || break; done   # each file prints "ok"
+test/run-c-tests.sh                                    # prints "ok"
+clang-format --dry-run --Werror src/c/*.[ch] test/*.c  # silent when clean
+pebble install --emulator emery --vnc
+pebble screenshot --emulator emery --vnc --no-open shot.png
+```
+
+Use `env -u CFLAGS` if your shell exports host compiler flags: the ARM compiler rejects options such as `-march=native`. `--vnc` is for machines without a display.
+
+## Repository layout
+
+```
+src/c/           watch code
+src/pkjs/        phone code: index.js, and one module per job in lib/
+resources/fonts/ Roboto Bold and its license
+test/            Node tests, C tests, fake-phone.js and fixtures/
+docs/            these guides, screenshots/, and plans/ (the build plan; history once done)
+package.json     app metadata, message keys and resource list
+wscript          build rules
+```
+
+`build/` is generated.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    sample[sample.c] --> main[main.c]
+    main --> conditions[conditions.c]
+    main --> chart[chart.c]
+    index[src/pkjs/index.js] --> location[location.js] --> census[US Census TIGERweb]
+    index --> nws[nws.js] --> api[api.weather.gov]
+    index --> encode[encode.js]
+    index -.->|AppMessage, not yet read| main
+```
+
+### Watch side
+
+| File | Holds |
+|---|---|
+| `main.c` | Window and buttons |
+| `layout.h` | All geometry and chart colors |
+| `forecast.c` | The data model and row decoding |
+| `scale.c` | Value ranges and horizontal positions |
+| `conditions.c` | Top section |
+| `chart.c` | Title strip, rows, scroll position |
+| `icons.c` | Wind arrow, droplet, umbrella |
+| `sample.c` | Made-up weather |
+
+`forecast.c` and `scale.c` make no Pebble calls, so the host tests can build them. Keep new logic that needs testing there.
+
+### Phone side
+
+| File in `src/pkjs/lib/` | Holds |
+|---|---|
+| `settings.js` | Saved settings (`UsePhone`, `City`, `State`, `Units`) |
+| `location.js` | Phone location, or the city in settings |
+| `geocode.js`, `fips.js` | City and state to coordinates |
+| `http.js` | JSON requests with a timeout |
+| `nws.js` | The point, grid, observation and hourly requests |
+| `grid.js` | Grid intervals to 49 hourly rows, and unit conversion |
+| `labels.js` | Condition words, shortened |
+| `encode.js` | The watch message |
+
+The grid request must succeed. A failed observation or hourly forecast only leaves out current readings or condition words.
+
+### Watch message
+
+| Key | Content |
+|---|---|
+| `Request` | Watch to phone: refresh |
+| `Status` | 0 OK, 1 no data, 3 network, 4 city not found, 5 no location, 6 outside NWS area |
+| `StartTime` | Epoch seconds of the first row's hour |
+| `ObsTime` | Epoch seconds of the observation, 0 if none |
+| `Flags` | Bit 0 metric, bit 1 thunder estimated |
+| `Condition` | The current condition, in capitals, at most 39 characters |
+| `Hours` | 49 rows of 11 bytes |
+| `Labels` | Up to 16 lines of `FULL\|BRIEF`, separated by newlines |
+
+One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` wind, gust, direction (0-7 for N to NW, 8 calm), precipitation, thunder, sky cover and label index. Missing is `-32768` for `int16` and `255` for `uint8`. The phone converts to the chosen units.
+
+### NWS data
+
+| Need | Endpoint |
+|---|---|
+| Grid, hourly and station URLs (cached for a day) | `/points/{lat},{lon}` |
+| Temperature, dew point, wind, sky cover, precipitation, thunder | `forecastGridData` |
+| Current readings and condition | `/stations/{id}/observations/latest`, up to 3 stations, under 90 minutes old |
+| Condition words for each hour | `forecastHourly` |
+
+### Design decisions
+
+- **`emery` only.** The layout is sized for 200x228.
+- **The chart is one custom `Layer`**, not a `ScrollLayer`, which would claim Up and Down.
+- **Positions are scaled over all 49 rows**, not only the visible ones, so the curve doesn't shift while scrolling.
+- **The observation is merged field by field** over the forecast, because stations often leave values out.
+- **Icons and the minus and degree signs are drawn in C**, so nothing depends on font glyphs. The temperature font holds digits only.
+
+## How to make changes
+
+### Move or resize something
+
+1. Edit `src/c/layout.h`.
+2. Check screenshots of all 5 charts, in 24-hour mode (`pebble emu-time-format --format 24h`), and with long values (edit `sample.c` temporarily).
+
+### Add or change a condition word
+
+1. Edit the tables in `src/pkjs/lib/labels.js`.
+2. Add a case to `test/labels.test.js`.
+3. **Check it on screen.** A short form must be no wider than `CHC RAIN`. The character limit in `labels.js` doesn't guarantee that, and a wide word is cut off without any error. Put it in a label in `sample.c`, at a low value, and take a screenshot.
+
+### Change a value in a row
+
+1. `encodeRow()` in `encode.js`, and `grid.js` if the value is new from the grid.
+2. `HourRow`, `FORECAST_ROW_BYTES` and `forecast_decode_rows()` in `forecast.[ch]`.
+3. `test/fixtures/hours-rows.js`, then regenerate `hours.bin`:
+
+   ```sh
+   node -e '
+   var fs=require("fs"),e=require("./src/pkjs/lib/encode"),r=require("./test/fixtures/hours-rows"),b=[];
+   r.forEach(function(k){b=b.concat(e.encodeRow(k[0],k[1],k[2]))});
+   fs.writeFileSync("test/fixtures/hours.bin",Buffer.from(b));'
+   ```
+
+4. Update the checks in `test/test_forecast.c` and `test/encode.test.js`, and the table in [Watch message](#watch-message).
+
+The row size is repeated in `test/encode.test.js` and `test/index.test.js`.
+
+## Testing
+
+Run everything with the commands in [Getting started](#getting-started), or one file with `node test/grid.test.js`.
+
+| Test | Covers |
+|---|---|
+| `test_forecast.c` | Decoding, ranges and positions, including the phone's bytes in `hours.bin` |
+| `grid.test.js`, `labels.test.js`, `encode.test.js` | One module each |
+| `index.test.js` | `index.js` end to end: statuses, fallbacks, caching |
+
+- `test/fake-phone.js` stands in for PebbleKit JS: fake requests, location and storage.
+- `test/fixtures/` holds trimmed NWS responses for downtown Denver.
+- Drawing and buttons have no automated tests. Check them in the emulator, with `pebble emu-button click select --emulator emery --vnc`.
+
+### Update the screenshots
+
+The images in `docs/screenshots/` are emulator captures of `sample.c`, taken in 12-hour mode after `pebble emu-set-time 09:20:00`. The line that blanks values in `rows[5]` was removed for the capture. Start each name with `emery_`.
+
+## Code conventions
+
+C uses the Linux kernel style in `.clang-format`. JavaScript is ES5 with tabs; nothing enforces it.
+
+## Build and release
+
+The version is `version` in `package.json`. There is no CI and no release process yet, and the app isn't in the app store.
+
+## Debugging
+
+- `pebble install --emulator emery --vnc --logs` shows both sides' logs.
+- The phone logs the status it sends, and the reason when a refresh fails.
+
+## Gotchas
+
+- **The emulator is shared.** Every project on the machine uses the same one per platform.
+- **NWS grid values are intervals** such as `2026-12-23T13:00:00+00:00/PT3H`. A value holds for every hour of its interval, and durations can include days.
+- **Thunder probability can be empty** for a whole grid. `grid.js` then estimates it from the forecast's thunderstorm wording, and the chart title says `(EST)`.
+- **Observations are often partly empty**, sometimes with no condition text at all.
+- **Hyphens break lines badly** on the watch, so `labels.js` removes them.
+- **The app's JavaScript runs although the watch ignores it**, so it asks for location already.
+
+## LLM prompts
+
+These are untested as written.
+
+- "Read `docs/developer-guide.md` and `src/c/layout.h`. Move <element> as follows: <change>. Keep geometry in `layout.h`. Done when the build, `clang-format --dry-run --Werror` and `test/run-c-tests.sh` pass and emulator screenshots show nothing clipped."
+- "The phone sends <symptom>. Read `src/pkjs/index.js` and the modules in `lib/`. Add a failing case to `test/`, fix it, and run every `test/*.test.js`."

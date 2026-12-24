@@ -388,6 +388,8 @@ phases 1 and 2.
    data; with data, keep showing it and put a short note in the title strip
    (`UPDATING`, `NO NETWORK`). Data entirely in the past counts as no data.
 5. Delete `sample.c`, or keep it behind a build flag that is off.
+6. Update `README.md` and both guides (skill `docs-project`): remove the sample
+   data notes, document the states, and retake `docs/screenshots/`.
 
 **Deliverables and checks:** the app shows real weather. Compare the emulator's
 first rows with the NWS responses for the same moment.
@@ -426,8 +428,8 @@ of phases 1-3. Load `docs-project`.
 2. Skip the refresh on launch if the saved data is under 10 minutes old. Holding
    Select forces one.
 3. Animate scrolling if it stays smooth on the watch.
-4. Docs: `README.md`, a user guide and a developer guide, with emulator
-   screenshots.
+4. Docs: update `README.md`, both guides and `docs/screenshots/` for the
+   settings.
 
 **Accept when**
 
