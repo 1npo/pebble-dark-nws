@@ -21,9 +21,9 @@
       "media": [
         {
           "type": "font",
-          "name": "FONT_TEMP_56",
+          "name": "FONT_TEMP_52",
           "file": "fonts/Roboto-Bold.ttf",
-          "characterRegex": "[0-9]"
+          "characterRegex": "[0-9CF]"
         }
       ]
     }

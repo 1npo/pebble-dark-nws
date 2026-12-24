@@ -48,7 +48,7 @@ typedef struct {
 	time_t start; /* the hour of rows[0] */
 	time_t observed; /* 0 if there is no observation */
 	uint8_t flags;
-	char condition[32];
+	char condition[40];
 	int count;
 	HourRow rows[FORECAST_ROWS];
 	int label_count;

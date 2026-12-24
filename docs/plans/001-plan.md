@@ -138,7 +138,7 @@ A missing value draws `--` at `x_min`, and doesn't count toward the range.
 | `StartTime` | Epoch seconds of row 0's hour |
 | `ObsTime` | Epoch seconds of the observation, 0 if none |
 | `Flags` | bit 0 metric, bit 1 thunder estimated |
-| `Condition` | String in capitals, at most 31 characters. Over 26, abbreviate as in `SLT CHC RAIN AND SNOW SHWRS`, or it is cut off. No hyphens, which cause bad line breaks. |
+| `Condition` | String in capitals, at most 39 characters. Over 28, abbreviate as in `SLT CHC RAIN AND SNOW SHWRS`, or it is cut off. No hyphens, which cause bad line breaks. |
 | `Hours` | Byte array, 49 rows of 11 bytes (539) |
 | `Labels` | String, up to 16 lines of `FULL\|BRIEF` in capitals, separated by newlines |
 
@@ -270,21 +270,21 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
 - Watch review: the buttons were approved. The user asked for a much larger
   temperature, capitals in the wind and condition text, a thicker cloud bar in
   color, and condition words on a row when they change.
-- Final layout: conditions 72 px (32%), title 16, 7 rows of 20. The temperature is
-  `BITHAM_42_BOLD`. The condition uses `GOTHIC_18_BOLD` on up to two lines, or
-  `GOTHIC_14_BOLD` on three. The cloud bar is x=0, w=12. Leader lines run from
+- Final layout: title 16 px, 7 rows of 19. The cloud bar is x=0, w=12. Leader lines run from
   x=51, and pills span x=103 to 198, with widths 38 (temperatures), 44 (wind) and
   45 (percent). `layout.h` has the rest.
 - Second review: row labels always sit left of the pill, left justified in a column
   at x=51 beside the hour. To leave room for them, pills start at x=103, so they
   travel about 50-57 px instead of 98-105. "Now" became `NOW` to match the other text.
-- Third review: the top section is still 72 px, but now has the temperature with the
-  condition under it on the left, and dew point, wind and precipitation stacked on
-  the right in `GOTHIC_24_BOLD`. The temperature is Roboto Bold at 56 px (digits
-  40 px tall), bundled in `resources/fonts/` under the Apache License 2.0 as
-  `FONT_TEMP_56`, digits only; `conditions.c` draws the minus and degree signs. The
-  condition is one line of `GOTHIC_18_BOLD`, or two of `GOTHIC_14_BOLD`. This
-  replaces the top section described above.
+- Third and fourth reviews settled the top section, which replaces the one
+  described above: 79 px (35%), everything centered and stacked. First the
+  temperature with °F or °C, then the condition on one line, then dew point, wind
+  and precipitation in a row (`GOTHIC_24_BOLD`). Chart rows shrank to 19 px so that
+  7 still fit.
+- The temperature is Roboto Bold at 52 px (digits 37 px tall), bundled in
+  `resources/fonts/` under the Apache License 2.0 as `FONT_TEMP_52`, with only
+  digits, C and F. `conditions.c` draws the minus and degree signs. The condition is
+  `GOTHIC_18`, or `GOTHIC_14` when it is too wide.
 - The title strip is white on black, with one dot per chart.
 - 24-hour labels are two digits (`09`, `15`).
 - The leading `~` for old data is already done, in `conditions.c`. It uses

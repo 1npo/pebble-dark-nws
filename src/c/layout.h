@@ -4,31 +4,30 @@
 
 #define SCREEN_W 200
 
-/* Conditions: temperature and words on the left, the rest stacked on the right */
-#define COND_H 72
+/* Conditions: temperature, condition and the other values, stacked */
+#define COND_H 79
 #define COND_MARGIN 6
-#define COND_COLUMN_GAP 6
 
-/* The digits, in FONT_TEMP_56. The minus and degree signs are drawn. */
-#define TEMP_TEXT_Y (-12)
-#define TEMP_TEXT_H 66
+/* FONT_TEMP_52 has digits, C and F. The other signs are drawn. */
+#define TEMP_TEXT_Y (-11)
+#define TEMP_TEXT_H 62
 #define TEMP_TOP 4 /* the top of the digits themselves */
-#define TEMP_DIGIT_H 40
+#define TEMP_DIGIT_H 37
 #define TEMP_MINUS_W 12
 #define TEMP_MINUS_H 5
 #define TEMP_SIGN_GAP 3
 #define TEMP_DEGREE_RADIUS 5
 
-#define COND_TEXT_Y 45
-#define COND_TEXT_H 28
+#define COND_TEXT_Y 39
+#define COND_TEXT_H 22
 
-/* Dew point, wind and precipitation */
-#define ITEM_FIRST_Y 13 /* the center of the first */
-#define ITEM_STEP 23
+/* Dew point, wind and precipitation, in a row */
+#define ITEMS_CENTER_Y 69
 #define ITEM_TEXT_Y (-17) /* from the center */
 #define ITEM_TEXT_H 28
-#define ITEM_ICON_GAP 5
-#define ITEMS_MAX_W 74 /* the gust is dropped if they are wider */
+#define ITEM_ICON_GAP 4
+#define ITEM_MAX_GAP 18
+#define ITEM_MIN_GAP 3 /* below this, the gust is dropped */
 
 /* Chart title, relative to the chart layer */
 #define TITLE_H 16
@@ -40,7 +39,7 @@
 
 /* Chart rows, relative to each row */
 #define CHART_Y COND_H
-#define ROW_H 20
+#define ROW_H 19
 #define ROWS_VISIBLE 7
 #define SCROLL_ROWS 3
 #define ROW_TEXT_Y (-3)
@@ -54,8 +53,8 @@
 #define LINE_GAP 3
 #define PILL_X_MIN 103
 #define PILL_X_MAX 198 /* the right edge */
-#define PILL_H 18
-#define PILL_RADIUS 9
+#define PILL_H 17
+#define PILL_RADIUS 8
 #define PILL_ARROW_GAP 4
 
 /* Condition words on a row. The brief ones are up to 49 px wide. */
