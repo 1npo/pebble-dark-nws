@@ -5,7 +5,9 @@
   "version": "1.0.0",
   "keywords": ["pebble-app"],
   "private": true,
-  "dependencies": {},
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
   "pebble": {
     "displayName": "pebble-dark-nws",
     "uuid": "14286147-bbf1-4fdd-b70b-a08779ca16b8",
@@ -15,7 +17,7 @@
     "watchapp": {
       "watchface": false
     },
-    "capabilities": ["location"],
+    "capabilities": ["location", "configurable"],
     "usesPermissions": [
       "Location",
       {
@@ -33,7 +35,15 @@
       "Flags",
       "Condition",
       "Hours",
-      "Labels"
+      "Labels",
+      "Ready",
+      "Config",
+      "CloudGray",
+      "UsePhone",
+      "City",
+      "State",
+      "Units",
+      "CloudColors"
     ],
     "resources": {
       "media": [

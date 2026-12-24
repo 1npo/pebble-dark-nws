@@ -92,6 +92,14 @@ void forecast_drop_past(Forecast *f, time_t now)
 		 label < f->label_count ? f->labels[label].full : "");
 }
 
+bool forecast_is_fresh(const Forecast *f, time_t now)
+{
+	const long age = (long)(now - f->received);
+
+	/* A negative age means the clock was set back. */
+	return f->count > 0 && age >= 0 && age < FORECAST_FRESH_SECS;
+}
+
 const Label *forecast_new_label(const Forecast *f, int index)
 {
 	const uint8_t label = f->rows[index].label;

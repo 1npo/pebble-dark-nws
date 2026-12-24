@@ -43,6 +43,7 @@
 #define ROW_H 19
 #define ROWS_VISIBLE 7
 #define SCROLL_ROWS 3
+#define SCROLL_MS 120 /* under the buttons' repeat time */
 #define ROW_TEXT_Y (-3)
 #define ROW_TEXT_H 22
 

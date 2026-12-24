@@ -20,7 +20,7 @@ A watch app for the Pebble `emery` platform (200x228). The watch side is C with 
 
 ## Getting started
 
-You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc`, `clang-format`, and the font described in the [user guide](user-guide.md#install-the-app). There are no packages to install.
+You need the [Pebble SDK](https://developer.repebble.com), Node.js with npm, `gcc`, `clang-format`, and the font described in the [user guide](user-guide.md#install-the-app). `pebble build` installs the one package, Clay, with npm.
 
 ```sh
 git clone https://github.com/1npo/pebble-dark-nws.git
@@ -63,21 +63,24 @@ flowchart LR
     index --> location[location.js] --> census[US Census TIGERweb]
     index --> nws[nws.js] --> api[api.weather.gov]
     index --> encode[encode.js]
+    index <--> clay[Clay settings page]
 ```
 
-The phone fetches when the app opens (`ready`) and when the watch sends `Request`, which it does on each new hour. The watch saves every good forecast and restores it at launch.
+The watch saves every good forecast and restores it at launch. The phone fetches only when the watch sends `Request`, or when a saved settings change needs it.
+
+The watch decides, because only it knows what it has saved. At launch the phone sends `Ready` with a fingerprint of the settings that change the forecast. The watch sends `Request` if its saved forecast is over 10 minutes old or carries another fingerprint. It also sends it on each new hour and when Select is held.
 
 ### Watch side
 
 | File | Holds |
 |---|---|
 | `main.c` | Window, buttons, hourly tick, status messages and notes |
-| `comm.c` | AppMessage, persistence, the current state |
+| `comm.c` | AppMessage, persistence, the current state, the cloud color setting |
 | `layout.h` | All geometry and chart colors |
 | `forecast.c` | The data model, row decoding, dropping past hours |
 | `scale.c` | Value ranges and horizontal positions |
 | `conditions.c` | Top section |
-| `chart.c` | Title strip, rows, scroll position |
+| `chart.c` | Title strip, rows, scroll position and animation |
 | `icons.c` | Wind arrow, droplet, umbrella |
 | `sample.c` | Made-up weather, used when `SAMPLE_DATA` in `sample.h` is 1 |
 
@@ -89,7 +92,8 @@ The phone fetches when the app opens (`ready`) and when the watch sends `Request
 
 | File in `src/pkjs/lib/` | Holds |
 |---|---|
-| `settings.js` | Saved settings (`UsePhone`, `City`, `State`, `Units`) |
+| `config.js` | The Clay settings page |
+| `settings.js` | Saved settings (`UsePhone`, `City`, `State`, `Units`, `CloudColors`) and their fingerprint |
 | `location.js` | Phone location, or the city in settings |
 | `geocode.js`, `fips.js` | City and state to coordinates |
 | `http.js` | JSON requests with a timeout |
@@ -105,6 +109,9 @@ The grid request must succeed. A failed observation or hourly forecast only leav
 | Key | Content |
 |---|---|
 | `Request` | Watch to phone: refresh |
+| `Ready` | Phone to watch: the phone code has started |
+| `Config` | The settings fingerprint, sent with `Ready` and with every forecast or status |
+| `CloudGray` | 1 for gray cloud bars. Sent with every message, and alone when settings are saved |
 | `Status` | 0 OK, 1 no data, 3 network, 4 city not found, 5 no location, 6 outside NWS area |
 | `StartTime` | Epoch seconds of the first row's hour |
 | `ObsTime` | Epoch seconds of the observation, 0 if none |
@@ -112,6 +119,8 @@ The grid request must succeed. A failed observation or hourly forecast only leav
 | `Condition` | The current condition, in capitals, at most 39 characters |
 | `Hours` | 49 rows of 11 bytes |
 | `Labels` | Up to 16 lines of `FULL\|BRIEF`, separated by newlines |
+
+The other names in `messageKeys` (`UsePhone` to `CloudColors`) are the settings page's fields. They are never sent.
 
 One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` wind, gust, direction (0-7 for N to NW, 8 calm), precipitation, thunder, sky cover and label index. Missing is `-32768` for `int16` and `255` for `uint8`. The phone converts to the chosen units.
 
@@ -130,6 +139,7 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 
 ### Design decisions
 
+- **A change of location or units clears the cached places and fetches again.** If a fetch is already running, its result is dropped and the fetch repeats.
 - **`emery` only.** The layout is sized for 200x228.
 - **The chart is one custom `Layer`**, not a `ScrollLayer`, which would claim Up and Down.
 - **Positions are scaled over all 49 rows**, not only the visible ones, so the curve doesn't shift while scrolling.
@@ -150,6 +160,13 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 1. Edit the tables in `src/pkjs/lib/labels.js`.
 2. Add a case to `test/labels.test.js`.
 3. **Check it on screen.** A short form must be no wider than `CHC RAIN`. The character limit in `labels.js` doesn't guarantee that, and a wide word is cut off without any error. Put it in a label in `sample.c`, at a low value, set `SAMPLE_DATA` to 1 and take a screenshot.
+
+### Add a setting
+
+1. Add the field to `config.js`, and its `messageKey` to `package.json`.
+2. Read it in `settings.js`. If it changes what is fetched, add it to `fingerprint()`.
+3. Send it in `index.js` if the watch needs it.
+4. Add a case to `test/index.test.js`, and a row to the [user guide](user-guide.md#settings).
 
 ### Change a value in a row
 
@@ -174,9 +191,9 @@ Run everything with the commands in [Getting started](#getting-started), or one 
 
 | Test | Covers |
 |---|---|
-| `test_forecast.c` | Decoding, ranges and positions, including the phone's bytes in `hours.bin` |
+| `test_forecast.c` | Decoding, freshness, ranges and positions, including the phone's bytes in `hours.bin` |
 | `grid.test.js`, `labels.test.js`, `encode.test.js` | One module each |
-| `index.test.js` | `index.js` end to end: statuses, fallbacks, caching |
+| `index.test.js` | `index.js` end to end: statuses, fallbacks, caching, settings |
 
 - `test/fake-phone.js` stands in for PebbleKit JS: fake requests, location and storage.
 - `test/fixtures/` holds trimmed NWS responses for downtown Denver.
@@ -193,7 +210,15 @@ pebble send-app-message --emulator emery --vnc --int 10001=3       # NO NETWORK
 
 - Without `emu-set-location`, the emulator finds your location from your IP address.
 - **No forecast:** send a whole message with `StartTime` in the past, then a status.
-- **Silent phone** (`Loading…`, `NO PHONE`): comment out the `ready` listener in `index.js` and reinstall. `emu-bt-connection --connected no` doesn't stop the emulator's JavaScript.
+- **Silent phone** (`Loading…`, `NO PHONE`): comment out the `ready` listener in `index.js`, and reinstall when the saved forecast is over 10 minutes old. `emu-bt-connection --connected no` doesn't stop the emulator's JavaScript.
+
+### Test the settings
+
+```sh
+pebble emu-app-config --emulator emery --vnc   # opens the settings page in a browser
+```
+
+It needs a browser on this machine. Without one, set `BROWSER` to a script that requests the page's `return_to` address with the URL-encoded settings appended, such as `{"Units":{"value":"si"}}`.
 
 ### Update the screenshots
 
@@ -214,6 +239,7 @@ The version is `version` in `package.json`. There is no CI and no release proces
 
 ## Gotchas
 
+- **The tick handler also runs on subscribing**, so `hour_tick()` in `main.c` checks that the hour has changed. Without that, every launch fetches.
 - **The emulator is shared.** Every project on the machine uses the same one per platform.
 - **NWS grid values are intervals** such as `2026-12-23T13:00:00+00:00/PT3H`. A value holds for every hour of its interval, and durations can include days.
 - **Thunder probability can be empty** for a whole grid. `grid.js` then estimates it from the forecast's thunderstorm wording, and the chart title says `(EST)`.

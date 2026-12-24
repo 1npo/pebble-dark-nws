@@ -2,11 +2,11 @@
 
 A weather app for the Pebble Time 2 that shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
 
-The phone fetches the forecast for where you are, and the watch keeps the last one, so it shows as soon as you open the app.
+The phone fetches the forecast for where you are, or for a city you choose, and the watch keeps the last one, so it shows as soon as you open the app.
 
 ## Screenshots
 
-Each row is an hour. The further right a value sits, the higher it is, so the column of values draws the shape of the day. The bar on the left is cloud cover: blue for clear, then paler to gray.
+Each row is an hour. The further right a value sits, the higher it is, so the column of values draws the shape of the day. The bar on the left is cloud cover: blue for clear, then paler to gray, or grays only if you prefer.
 
 | Temperature | Dew point | Wind |
 |---|---|---|
@@ -23,8 +23,13 @@ The screenshots come from the emulator, with the NWS forecast for San Francisco 
 | Button | Does |
 |---|---|
 | Select | Shows the next chart, keeping the same hours on screen |
+| Hold Select | Fetches a new forecast now |
 | Up, Down | Scrolls 3 hours; hold to keep scrolling |
 | Back | Exits |
+
+## Settings
+
+Open the app's settings in the Pebble phone app to choose the location, °F and mph or °C and km/h, and the cloud bar colors. See [Settings](docs/user-guide.md#settings).
 
 ## Build and install
 
@@ -50,6 +55,7 @@ For wearers, in the [user guide](docs/user-guide.md):
 
 - [Install the app](docs/user-guide.md#install-the-app)
 - [Read the screen](docs/user-guide.md#read-the-screen)
+- [Settings](docs/user-guide.md#settings)
 - [Troubleshooting](docs/user-guide.md#troubleshooting)
 - [Limitations](docs/user-guide.md#limitations)
 
@@ -62,6 +68,7 @@ For developers, in the [developer guide](docs/developer-guide.md):
 
 ## Acknowledgements
 
+- The settings page is built with [Clay](https://github.com/pebble-dev/clay).
 - The design follows [Dark Sky](https://nightingaledvs.com/dark-sky-weather-data-viz/)'s hourly view.
 - The temperature is set in [Iosevka](https://github.com/be5invis/Iosevka) by Renzhi Li (aka Belleve Invis), in the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) IosevkaTerm build, used under the SIL Open Font License, Version 1.1.
 - Weather comes from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), and city lookup from the US Census Bureau's TIGERweb.
