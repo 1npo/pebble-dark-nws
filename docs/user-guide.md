@@ -23,17 +23,18 @@ You need a Pebble Time 2 paired with the Pebble phone app, and a computer with t
    cd pebble-dark-nws
    ```
 
-2. **Sign in once.** Run `pebble login --cloudpebble`.
-3. **Build and send it to your watch.**
+2. **Add the font.** Download `IosevkaTerm.zip` from the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads) and copy `IosevkaTermNerdFont-Bold.ttf` from it to `resources/fonts/`, creating the folder. Without it, the build fails (see [Troubleshooting](#troubleshooting)).
+3. **Sign in once.** Run `pebble login --cloudpebble`.
+4. **Build and send it to your watch.**
 
    ```sh
    env -u CFLAGS pebble build     # ends with 'build' finished successfully
    pebble install --cloudpebble
    ```
 
-4. **Open pebble-dark-nws** from the app menu on the watch.
+5. **Open pebble-dark-nws** from the app menu on the watch.
 
-To upgrade, run `git pull` and repeat step 3. To remove it, delete the app in the Pebble phone app.
+To upgrade, run `git pull` and repeat step 4. To remove it, delete the app in the Pebble phone app.
 
 ## Read the screen
 
@@ -100,6 +101,7 @@ It sends nothing anywhere else. There is no settings page yet.
 | Message or symptom | Cause and fix |
 |---|---|
 | `unrecognized -march target: native` during the build | Your shell exports `CFLAGS` for your computer. Build with `env -u CFLAGS pebble build`. |
+| `FileNotFoundError` naming `IosevkaTermNerdFont-Bold.ttf`, or `'NoneType' object has no attribute 'relpath'`, during the build | The font is missing from `resources/fonts/`. Add it, as in step 2 of [Install the app](#install-the-app). |
 | `pebble install --cloudpebble` reports an authentication error | Run `pebble login --cloudpebble`, then install again. |
 | The weather doesn't match outside | Expected: it is sample data. |
 

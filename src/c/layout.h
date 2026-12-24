@@ -8,11 +8,11 @@
 #define COND_H 79
 #define COND_MARGIN 6
 
-/* FONT_TEMP_52 has digits only. The minus and degree signs are drawn. */
-#define TEMP_TEXT_Y (-11)
+/* FONT_TEMP_50 has digits only. The minus and degree signs are drawn. */
+#define TEMP_TEXT_Y (-8)
 #define TEMP_TEXT_H 62
 #define TEMP_TOP 4 /* the top of the digits themselves */
-#define TEMP_DIGIT_H 37
+#define TEMP_DIGIT_H 38
 #define TEMP_MINUS_W 12
 #define TEMP_MINUS_H 5
 #define TEMP_SIGN_GAP 3
