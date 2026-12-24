@@ -14,8 +14,16 @@
     "watchapp": {
       "watchface": false
     },
+    "capabilities": ["location"],
     "messageKeys": [
-      "dummy"
+      "Request",
+      "Status",
+      "StartTime",
+      "ObsTime",
+      "Flags",
+      "Condition",
+      "Hours",
+      "Labels"
     ],
     "resources": {
       "media": [

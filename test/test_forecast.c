@@ -127,8 +127,44 @@ static void test_labels(void)
 	assert(f.label_count == 0);
 }
 
+/* The phone's bytes for test/fixtures/hours-rows.js, as the watch reads them. */
+static void test_phone_rows(void)
+{
+	uint8_t data[4 * FORECAST_ROW_BYTES];
+	Forecast f = { .count = 0 };
+	FILE *file = fopen("test/fixtures/hours.bin", "rb");
+
+	assert(file);
+
+	const size_t len = fread(data, 1, sizeof(data), file);
+
+	fclose(file);
+	assert(forecast_decode_rows(&f, data, len));
+	assert(f.count == 3);
+
+	/* -20, -25 C and 40 gusting 64 km/h from the NW, in imperial */
+	assert(f.rows[0].temp == -4 && f.rows[0].dewpoint == -13);
+	assert(f.rows[0].wind == 25 && f.rows[0].gust == 40);
+	assert(f.rows[0].dir == 7 && f.rows[0].precip == 100);
+	assert(f.rows[0].thunder == 40 && f.rows[0].sky == 69);
+	assert(f.rows[0].label == 2);
+
+	for (Metric m = 0; m < METRIC_COUNT; m++) {
+		assert(forecast_value(&f.rows[1], m) == FORECAST_MISSING);
+	}
+	assert(f.rows[1].gust == FORECAST_MISSING_U8);
+	assert(f.rows[1].dir == FORECAST_MISSING_U8);
+	assert(f.rows[1].sky == FORECAST_MISSING_U8);
+
+	/* metric and calm */
+	assert(f.rows[2].temp == 40 && f.rows[2].dewpoint == 21);
+	assert(f.rows[2].wind == 0 && f.rows[2].dir == FORECAST_DIR_CALM);
+	assert(f.rows[2].gust == FORECAST_MISSING_U8);
+}
+
 int main(void)
 {
+	test_phone_rows();
 	test_labels();
 	test_decode();
 	test_range();
