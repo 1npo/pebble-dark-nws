@@ -30,6 +30,42 @@
       "media": [
         {
           "type": "font",
+          "name": "FONT_REGULAR_12",
+          "file": "fonts/IosevkaTermNerdFont-Regular.ttf",
+          "characterRegex": "[ -Z~°…]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_REGULAR_14",
+          "file": "fonts/IosevkaTermNerdFont-Regular.ttf",
+          "characterRegex": "[ -Z~°…]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_REGULAR_18",
+          "file": "fonts/IosevkaTermNerdFont-Regular.ttf",
+          "characterRegex": "[ -Z~°…]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_BOLD_14",
+          "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
+          "characterRegex": "[ -Z~°…]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_BOLD_16",
+          "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
+          "characterRegex": "[ -Z~°…]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_BOLD_20",
+          "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
+          "characterRegex": "[ -Z~°…]"
+        },
+        {
+          "type": "font",
           "name": "FONT_TEMP_50",
           "file": "fonts/IosevkaTermNerdFont-Bold.ttf",
           "characterRegex": "[0-9]"

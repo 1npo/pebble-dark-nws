@@ -4,6 +4,7 @@
 #include "conditions.h"
 #include "layout.h"
 #include "sample.h"
+#include "typeface.h"
 
 #define REPEAT_MS 150
 
@@ -38,6 +39,7 @@ static void window_load(Window *window)
 {
 	Layer *root = window_get_root_layer(window);
 
+	typeface_load();
 	conditions_load(root, &s_forecast);
 	chart_load(root, &s_forecast);
 }
@@ -46,6 +48,7 @@ static void window_unload(Window *window)
 {
 	chart_unload();
 	conditions_unload();
+	typeface_unload();
 }
 
 static void init(void)
