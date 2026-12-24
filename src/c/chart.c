@@ -103,7 +103,7 @@ static void format_hour(char *buf, size_t size, const struct tm *when)
 static void draw_day_break(GContext *ctx, int y)
 {
 	graphics_context_set_stroke_color(ctx, GColorDarkGray);
-	for (int x = CLOUD_X + CLOUD_W + 2; x < SCREEN_W; x += 3) {
+	for (int x = CLOUD_X + CLOUD_W + 2; x < SCROLLBAR_X - 1; x += 3) {
 		graphics_draw_pixel(ctx, GPoint(x, y));
 	}
 }
@@ -241,6 +241,28 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 	draw_pill(ctx, font, row, GRect(x, y + 1, width, PILL_H));
 }
 
+/* How far down the forecast the visible rows are. */
+static void draw_scrollbar(GContext *ctx)
+{
+	const int track = ROWS_VISIBLE * ROW_H;
+	const int count = s_forecast->count;
+
+	if (count <= ROWS_VISIBLE) {
+		return;
+	}
+
+	const int height = track * ROWS_VISIBLE / count;
+	const int y =
+		TITLE_H + s_top * (track - height) / (count - ROWS_VISIBLE);
+
+	graphics_context_set_stroke_color(ctx, COLOR_LINE);
+	graphics_draw_line(ctx, GPoint(SCROLLBAR_X + 1, TITLE_H),
+			   GPoint(SCROLLBAR_X + 1, TITLE_H + track - 1));
+	graphics_context_set_fill_color(ctx, GColorBlack);
+	graphics_fill_rect(ctx, GRect(SCROLLBAR_X, y, SCROLLBAR_W, height), 0,
+			   GCornerNone);
+}
+
 static void update_proc(Layer *layer, GContext *ctx)
 {
 	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
@@ -252,6 +274,7 @@ static void update_proc(Layer *layer, GContext *ctx)
 	     i++) {
 		draw_row(ctx, font, range, s_top + i, TITLE_H + i * ROW_H);
 	}
+	draw_scrollbar(ctx);
 }
 
 void chart_next(void)

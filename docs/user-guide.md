@@ -61,7 +61,7 @@ The current conditions stay in place while you scroll.
 
 ### Hourly chart
 
-The black strip names the chart and its unit, and its five dots show which one you're on. Each row below it is one hour, from `NOW` to 48 hours ahead.
+The black strip names the chart and its unit, and its five dots show which one you're on. Each row below it is one hour, from `NOW` to 48 hours ahead. The thin bar on the right shows how far you have scrolled: at the top you are at `NOW`, at the bottom 48 hours out.
 
 | Part of a row | Meaning |
 |---|---|

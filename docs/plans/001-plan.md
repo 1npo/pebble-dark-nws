@@ -311,6 +311,10 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
   its strokes render unevenly below clock-digit sizes. Small text stays in the
   system Gothic fonts. Don't retry without hand-made bitmap fonts.
 
+- Also asked for after phase 2: a 3 px scrollbar right of the rows, so the
+  position relative to now is visible. Pills end at x=195. It follows
+  `Forecast.count`, so dropping past rows in phase 3 needs no change to it.
+
 ## Phase 2: Phone-side NWS data
 
 - Start line: `Start phase 2 as outlined in docs/plans/001-plan.md`

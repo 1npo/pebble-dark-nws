@@ -53,7 +53,7 @@
 #define LINE_X 51 /* also the left edge of the condition words */
 #define LINE_GAP 3
 #define PILL_X_MIN 103
-#define PILL_X_MAX 198 /* the right edge */
+#define PILL_X_MAX 195 /* the right edge */
 #define PILL_H 17
 #define PILL_RADIUS 8
 #define PILL_ARROW_GAP 4
@@ -62,6 +62,10 @@
 #define LABEL_Y 0
 #define LABEL_H 16
 #define LABEL_GAP 3
+
+/* Scrollbar beside the rows: the top of the track is now. */
+#define SCROLLBAR_W 3
+#define SCROLLBAR_X (SCREEN_W - SCROLLBAR_W)
 
 #define COLOR_LINE GColorLightGray
 #define COLOR_PILL_BORDER GColorDarkGray
