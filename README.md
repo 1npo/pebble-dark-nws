@@ -4,6 +4,8 @@ DarkNWS is a weather app for Pebble watches that shows current conditions and 48
 
 The phone fetches the forecast for where you are, or for a city you choose, and the watch keeps the last one, so it shows as soon as you open the app.
 
+[Get it from the Pebble Appstore](https://apps.repebble.com/2133c47951fa4700a09a527e).
+
 ## Screenshots
 
 Each row is an hour. The further right a value sits, the higher it is, so the column of values draws the shape of the day. The bar on the left is cloud cover. On color watches it is blue for clear, then paler to gray, or grays only if you prefer. On black and white watches it is white for clear, then a darker dot pattern up to solid black.
@@ -41,7 +43,7 @@ Open the app's settings in the Pebble phone app to choose the location, °F and 
 
 ## Build and install
 
-You need the [Pebble SDK](https://developer.repebble.com), one of the [supported watches](#goals-and-status) paired with the Pebble phone app, and the font file `IosevkaTermNerdFont-Bold.ttf`, which is not in this repository. Take it from `IosevkaTerm.zip` on the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads).
+To only use the app, install it from the Appstore. To build it yourself, you need the [Pebble SDK](https://developer.repebble.com), one of the [supported watches](#goals-and-status) paired with the Pebble phone app, and the font file `IosevkaTermNerdFont-Bold.ttf`, which is not in this repository. Take it from `IosevkaTerm.zip` on the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads).
 
 ```sh
 mkdir -p resources/fonts

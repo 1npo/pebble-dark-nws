@@ -2,6 +2,7 @@
 
 | Field | Value |
 |---|---|
+| Listing | https://apps.repebble.com/2133c47951fa4700a09a527e |
 | Title | DarkNWS (from `displayName` in `package.json`) |
 | Type | Watchapp |
 | Category | Daily (`daily`) |

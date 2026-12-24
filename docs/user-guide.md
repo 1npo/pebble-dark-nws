@@ -13,7 +13,9 @@ How to install and read DarkNWS, the pebble-dark-nws watch app. To change its co
 
 ## Install the app
 
-You need a Pebble Time 2, Pebble Time, Pebble Time Steel, Pebble 2 or Pebble 2 Duo paired with the Pebble phone app, and a computer with the [Pebble SDK](https://developer.repebble.com), `git` and [npm](https://nodejs.org).
+Install it from the [Pebble Appstore listing](https://apps.repebble.com/2133c47951fa4700a09a527e) on a Pebble Time 2, Pebble Time, Pebble Time Steel, Pebble 2 or Pebble 2 Duo. Then open **DarkNWS** from the app menu on the watch, and allow location access if your phone asks.
+
+To build it yourself instead, you need one of those watches paired with the Pebble phone app, and a computer with the [Pebble SDK](https://developer.repebble.com), `git` and [npm](https://nodejs.org).
 
 1. **Get the code.**
 
