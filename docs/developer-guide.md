@@ -22,13 +22,13 @@ A watch app for the Pebble `emery` platform (200x228). The watch side is C with 
 
 ## Getting started
 
-You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc`, `clang-format`, and the fonts described in the [user guide](user-guide.md#install-the-app). There are no packages to install.
+You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc`, `clang-format`, and the font described in the [user guide](user-guide.md#install-the-app). There are no packages to install.
 
 ```sh
 git clone https://github.com/1npo/pebble-dark-nws.git
 cd pebble-dark-nws
 mkdir -p resources/fonts
-cp <path to>/IosevkaTermNerdFont-{Regular,Bold}.ttf resources/fonts/
+cp <path to>/IosevkaTermNerdFont-Bold.ttf resources/fonts/
 env -u CFLAGS pebble build                             # build/pebble-dark-nws.pbw
 for t in test/*.test.js; do node "$t" || break; done   # each file prints "ok"
 test/run-c-tests.sh                                    # prints "ok"
@@ -44,7 +44,7 @@ Use `env -u CFLAGS` if your shell exports host compiler flags: the ARM compiler 
 ```
 src/c/           watch code
 src/pkjs/        phone code: index.js, and one module per job in lib/
-resources/fonts/ the fonts you supply (gitignored; create it in a fresh clone)
+resources/fonts/ the font you supply (gitignored; create it in a fresh clone)
 test/            Node tests, C tests, fake-phone.js and fixtures/
 docs/            these guides, screenshots/, and plans/ (the build plan; history once done)
 package.json     app metadata, message keys and resource list
@@ -74,7 +74,6 @@ flowchart LR
 | `layout.h` | All geometry and chart colors |
 | `forecast.c` | The data model and row decoding |
 | `scale.c` | Value ranges and horizontal positions |
-| `typeface.c` | The fonts, loaded once |
 | `conditions.c` | Top section |
 | `chart.c` | Title strip, rows, scroll position |
 | `icons.c` | Wind arrow, droplet, umbrella |
@@ -106,7 +105,7 @@ The grid request must succeed. A failed observation or hourly forecast only leav
 | `StartTime` | Epoch seconds of the first row's hour |
 | `ObsTime` | Epoch seconds of the observation, 0 if none |
 | `Flags` | Bit 0 metric, bit 1 thunder estimated |
-| `Condition` | The current condition, in capitals, at most 31 characters |
+| `Condition` | The current condition, in capitals, at most 39 characters |
 | `Hours` | 49 rows of 11 bytes |
 | `Labels` | Up to 16 lines of `FULL\|BRIEF`, separated by newlines |
 
@@ -127,9 +126,8 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 - **The chart is one custom `Layer`**, not a `ScrollLayer`, which would claim Up and Down.
 - **Positions are scaled over all 49 rows**, not only the visible ones, so the curve doesn't shift while scrolling.
 - **The observation is merged field by field** over the forecast, because stations often leave values out.
-- **All text is IosevkaTerm**, which is monospaced: each character is half as wide as the font size, so a character count tells whether text fits.
-- **Each font size is a separate resource** in `package.json`, holding only the characters in its `characterRegex`. A character outside it doesn't draw.
-- **Icons and the large minus and degree signs are drawn in C.** The large temperature font holds digits only.
+- **IosevkaTerm is only used for the large temperature.** At 12 to 20 px its strokes render unevenly in the watch's 1-bit text (1 px in places, 2 px in others), so all other text uses Pebble's Gothic fonts.
+- **Icons and the minus and degree signs are drawn in C**, so nothing depends on font glyphs. The temperature font holds digits only.
 
 ## How to make changes
 
@@ -142,7 +140,7 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 
 1. Edit the tables in `src/pkjs/lib/labels.js`.
 2. Add a case to `test/labels.test.js`.
-3. Keep a short form to 8 characters: that fills the column, and a longer one is cut off without any error.
+3. **Check it on screen.** A short form must be no wider than `CHC RAIN`. The character limit in `labels.js` doesn't guarantee that, and a wide word is cut off without any error. Put it in a label in `sample.c`, at a low value, and take a screenshot.
 
 ### Change a value in a row
 

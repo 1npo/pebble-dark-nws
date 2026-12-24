@@ -138,7 +138,7 @@ A missing value draws `--` at `x_min`, and doesn't count toward the range.
 | `StartTime` | Epoch seconds of row 0's hour |
 | `ObsTime` | Epoch seconds of the observation, 0 if none |
 | `Flags` | bit 0 metric, bit 1 thunder estimated |
-| `Condition` | String in capitals, at most 31 characters. Over 28, abbreviate as in `SLT CHC RAIN AND SNOW SHWRS`, or it is cut off. No hyphens, which cause bad line breaks. |
+| `Condition` | String in capitals, at most 39 characters. Over 28, abbreviate as in `SLT CHC RAIN AND SNOW SHWRS`, or it is cut off. No hyphens, which cause bad line breaks. |
 | `Hours` | Byte array, 49 rows of 11 bytes (539) |
 | `Labels` | String, up to 16 lines of `FULL\|BRIEF` in capitals, separated by newlines |
 
@@ -301,12 +301,15 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
 - Not checked: the thunder and dew point charts at other scroll positions, which
   share the same drawing code.
 - Nothing was cut; the day separator is in.
-- After phase 2 the user asked for IosevkaTerm Nerd Font for all text, replacing
-  Roboto and the system fonts named above. `typeface.c` holds the sizes: Regular 12,
-  14 and 18, Bold 14, 16 and 20, and Bold 50 for the temperature. Both TTF files
-  are gitignored in `resources/fonts/`. It is monospaced (a character is half the
-  size wide), so brief words are 8 characters again (`CHC SNOW`, `OVERCAST`),
-  and `Condition` is at most 31 characters.
+- After phase 2 the user asked for IosevkaTerm Nerd Font instead of Roboto. The
+  temperature is now `FONT_TEMP_50`, from
+  `resources/fonts/IosevkaTermNerdFont-Bold.ttf` (digits 38 px tall). The file is
+  gitignored, so whoever builds the project supplies it. This replaces the Roboto
+  note above.
+
+- The user then asked for IosevkaTerm everywhere, and reverted that the same day:
+  its strokes render unevenly below clock-digit sizes. Small text stays in the
+  system Gothic fonts. Don't retry without hand-made bitmap fonts.
 
 ## Phase 2: Phone-side NWS data
 
