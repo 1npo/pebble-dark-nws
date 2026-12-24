@@ -23,7 +23,7 @@ You need a Pebble Time 2 paired with the Pebble phone app, and a computer with t
    cd pebble-dark-nws
    ```
 
-2. **Add the font.** Download `IosevkaTerm.zip` from the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads) and copy `IosevkaTermNerdFont-Bold.ttf` from it to `resources/fonts/`, creating the folder. Without it, the build fails (see [Troubleshooting](#troubleshooting)).
+2. **Add the fonts.** Download `IosevkaTerm.zip` from the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads) and copy `IosevkaTermNerdFont-Regular.ttf` and `IosevkaTermNerdFont-Bold.ttf` from it to `resources/fonts/`, creating the folder. Without them, the build fails (see [Troubleshooting](#troubleshooting)).
 3. **Sign in once.** Run `pebble login --cloudpebble`.
 4. **Build and send it to your watch.**
 
@@ -101,7 +101,7 @@ It sends nothing anywhere else. There is no settings page yet.
 | Message or symptom | Cause and fix |
 |---|---|
 | `unrecognized -march target: native` during the build | Your shell exports `CFLAGS` for your computer. Build with `env -u CFLAGS pebble build`. |
-| `FileNotFoundError` naming `IosevkaTermNerdFont-Bold.ttf`, or `'NoneType' object has no attribute 'relpath'`, during the build | The font is missing from `resources/fonts/`. Add it, as in step 2 of [Install the app](#install-the-app). |
+| `FileNotFoundError` naming an `IosevkaTermNerdFont` file, or `'NoneType' object has no attribute 'relpath'`, during the build | A font is missing from `resources/fonts/`. Add both, as in step 2 of [Install the app](#install-the-app). |
 | `pebble install --cloudpebble` reports an authentication error | Run `pebble login --cloudpebble`, then install again. |
 | The weather doesn't match outside | Expected: it is sample data. |
 
