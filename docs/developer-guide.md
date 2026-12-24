@@ -10,6 +10,7 @@ How to build, test and change pebble-dark-nws. To install and use it, see the [u
 - [Testing](#testing)
 - [Code conventions](#code-conventions)
 - [Build and release](#build-and-release)
+- [Publish to the app store](#publish-to-the-app-store)
 - [Debugging](#debugging)
 - [Gotchas](#gotchas)
 - [LLM prompts](#llm-prompts)
@@ -44,7 +45,7 @@ src/c/           watch code
 src/pkjs/        phone code: index.js, and one module per job in lib/
 resources/fonts/ the font you supply (gitignored; create it in a fresh clone)
 test/            Node tests, C tests, fake-phone.js and fixtures/
-docs/            these guides, screenshots/, and plans/ (the build plan; history once done)
+docs/            these guides, screenshots/, store/ (listing text and icons), and plans/ (the build plan; history once done)
 package.json     app metadata, message keys and resource list
 wscript          build rules
 ```
@@ -232,7 +233,52 @@ C uses the Linux kernel style in `.clang-format`. JavaScript is ES5 with tabs; n
 
 ## Build and release
 
-The version is `version` in `package.json`. There is no CI and no release process yet, and the app isn't in the app store.
+The version is `version` in `package.json`. There is no CI: releases are published by hand.
+
+## Publish to the app store
+
+`pebble publish` builds the app and uploads it to the Pebble Appstore. What goes in the listing is in [store/description.md](store/description.md).
+
+> [!IMPORTANT]
+> Every `pebble publish` goes live at once. The tool marks uploads as published even without `--is-published`.
+
+Before you publish:
+
+- Build from a clean, pushed `main`, with the font in `resources/fonts/`.
+- Install that build on your watch and check it.
+- Sign in, unless `pebble login --status` already says you are: `pebble login`.
+
+### First release
+
+Run this from the project folder, in `zsh` or `bash`:
+
+```sh
+env -u CFLAGS pebble publish --non-interactive \
+  --description "$(cat docs/store/description.txt)" \
+  --category daily \
+  --icon-small docs/store/icon-small-80.png \
+  --icon-large docs/store/icon-large-144.png \
+  --release-notes "First release." \
+  --screenshots docs/screenshots/{emery,basalt,diorite,flint}_{temperature,dew-point,wind,precipitation,thunder,overnight}.png
+```
+
+- **Use the flags, not the prompts.** The description prompt takes one line, and the rest of a pasted description answers the prompts after it.
+- **Check the output for `Screenshot validation failed`.** The tool then uploads without any screenshots, and the listing is live without them. Add them in the [dashboard](https://appstore-api.repebble.com/dashboard).
+
+Then open the listing at the `App page` address that the command prints, check the text, icons and screenshots, and edit them in the dashboard if needed.
+
+### Later releases
+
+1. Raise `version` in `package.json` and merge it to `main`. The store needs a new version for each release.
+2. Publish:
+
+   ```sh
+   env -u CFLAGS pebble publish --no-gif-all-platforms --release-notes "<what changed>"
+   ```
+
+   At the screenshot prompt, choose `3` (no new screenshots) unless the app looks different. To replace them all, run the command with `--replace-screenshots` and choose `2`.
+
+Keep the `uuid` in `package.json`: the store uses it to match a release to its listing.
 
 ## Debugging
 

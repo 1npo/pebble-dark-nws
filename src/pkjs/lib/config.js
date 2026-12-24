@@ -2,7 +2,7 @@
 var states = Object.keys(require('./fips')).sort();
 
 module.exports = [
-	{ type: 'heading', defaultValue: 'Dark NWS' },
+	{ type: 'heading', defaultValue: 'DarkNWS' },
 	{
 		type: 'section',
 		items: [

@@ -1,6 +1,6 @@
 # User guide
 
-How to install and read the pebble-dark-nws watch app. To change its code, see the [developer guide](developer-guide.md).
+How to install and read DarkNWS, the pebble-dark-nws watch app. To change its code, see the [developer guide](developer-guide.md).
 
 - [Install the app](#install-the-app)
 - [Read the screen](#read-the-screen)
@@ -31,7 +31,7 @@ You need a Pebble Time 2, Pebble Time, Pebble Time Steel, Pebble 2 or Pebble 2 D
    pebble install --cloudpebble
    ```
 
-5. **Open pebble-dark-nws** from the app menu on the watch, and allow location access if your phone asks.
+5. **Open DarkNWS** from the app menu on the watch, and allow location access if your phone asks.
 
 To upgrade, run `git pull` and repeat step 4. To remove it, delete the app in the Pebble phone app.
 
@@ -108,7 +108,7 @@ With no forecast to show (a first launch, or a saved one that has run out), the 
 
 ## Settings
 
-In the Pebble phone app, open the settings of pebble-dark-nws while the app is open on the watch. Change what you need and tap **Save**.
+In the Pebble phone app, open the settings of DarkNWS while the app is open on the watch. Change what you need and tap **Save**.
 
 | Setting | Does | Default |
 |---|---|---|
