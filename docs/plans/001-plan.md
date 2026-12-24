@@ -344,7 +344,29 @@ the raw responses.
 
 ### Results
 
-_Not started._
+Built 2026-12-23 on `feat/nws-data`. Nothing was cut.
+
+- Modules as planned. `grid.build()` returns metric rows; the unit and direction
+  conversions live in `grid.js` but `encode.js` applies them, after merging the
+  observation.
+- The point cache holds URLs only (`pts:` keys). The station list is fetched on
+  each refresh. The grid is required; a failed observation or hourly forecast is
+  not an error.
+- Row 0's label uses the observation's text when it has any, so `NOW` agrees with
+  the top section.
+- Brief words were checked in the emulator, since a character limit was not
+  enough: `CHC SNW`, `CHC STM`, `CHC SMK`, `CHC HAZ`, `CHC DST`, `CHC TRP`,
+  `CHC HUR`, `CHC TOR` and `OVRCST` replaced forms that were cut off. 49 px is all
+  the room there is, so check any new word on screen.
+- `settings.js` reads Clay's `UsePhone`, `City`, `State` and `Units` (`si` is
+  metric). Phase 4's settings page must use those keys. Until then the app always
+  uses the phone's location, in °F.
+- Message keys are in `package.json`, and the `location` capability is added.
+  `index.js` already sends; the watch ignores it until phase 3 opens the inbox.
+- `test/fixtures/hours.bin` is the byte fixture shared by the Node and C tests.
+  `test/fake-phone.js` runs `index.js` against canned responses.
+- A live run for downtown Denver matched the raw NWS responses for the first 6
+  rows. Not run on a phone or in the emulator's JavaScript with real data.
 
 ## Phase 3: Live data on the watch
 

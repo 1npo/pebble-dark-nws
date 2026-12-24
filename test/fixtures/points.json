@@ -1,0 +1,1 @@
+{"properties":{"forecastGridData":"https://api.weather.gov/gridpoints/BOU/63,62","forecastHourly":"https://api.weather.gov/gridpoints/BOU/63,62/forecast/hourly","observationStations":"https://api.weather.gov/gridpoints/BOU/63,62/stations","timeZone":"America/Denver"}}
