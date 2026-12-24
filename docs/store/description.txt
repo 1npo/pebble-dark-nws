@@ -1,0 +1,18 @@
+DarkNWS shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
+
+Each row is an hour. The further right a value sits, the higher it is, so you can see the shape of the day at a glance.
+
+- Temperature, dew point, wind, chance of precipitation and chance of thunder
+- Current conditions from a nearby weather station, above the chart
+- Cloud cover beside every hour, and the condition in words when it changes
+- Uses your phone's location, or a city you choose
+- °F and mph, or °C and km/h
+- Keeps the last forecast, so it shows as soon as you open it
+
+Select changes the chart, and keeps the same hours on screen. Up and Down scroll. Hold Select to refresh.
+
+Weather comes from the US National Weather Service, so it works in the US and its territories only.
+
+For Pebble Time 2, Pebble Time, Pebble Time Steel, Pebble 2 and Pebble 2 Duo.
+
+Temperature font: Iosevka by Renzhi Li, in the Nerd Fonts build (SIL Open Font License 1.1).

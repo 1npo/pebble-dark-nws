@@ -9,7 +9,7 @@
     "@rebble/clay": "^1.1.0"
   },
   "pebble": {
-    "displayName": "pebble-dark-nws",
+    "displayName": "DarkNWS",
     "uuid": "14286147-bbf1-4fdd-b70b-a08779ca16b8",
     "sdkVersion": "3",
     "enableMultiJS": true,

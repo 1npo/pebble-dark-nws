@@ -1,6 +1,6 @@
 # pebble-dark-nws
 
-A weather app for Pebble watches that shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
+DarkNWS is a weather app for Pebble watches that shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
 
 The phone fetches the forecast for where you are, or for a city you choose, and the watch keeps the last one, so it shows as soon as you open the app.
 
