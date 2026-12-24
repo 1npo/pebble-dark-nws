@@ -10,15 +10,7 @@
     "uuid": "14286147-bbf1-4fdd-b70b-a08779ca16b8",
     "sdkVersion": "3",
     "enableMultiJS": true,
-    "targetPlatforms": [
-      "aplite",
-      "basalt",
-      "chalk",
-      "diorite",
-      "emery",
-      "flint",
-      "gabbro"
-    ],
+    "targetPlatforms": ["emery"],
     "watchapp": {
       "watchface": false
     },
