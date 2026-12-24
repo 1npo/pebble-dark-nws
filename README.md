@@ -2,8 +2,7 @@
 
 A weather app for the Pebble Time 2 that shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
 
-> [!NOTE]
-> **In development (2026-12-23):** the app shows made-up sample weather. The phone already fetches real NWS data, but the watch doesn't display it yet.
+The phone fetches the forecast for where you are, and the watch keeps the last one, so it shows as soon as you open the app.
 
 ## Screenshots
 
@@ -17,7 +16,7 @@ Each row is an hour. The further right a value sits, the higher it is, so the co
 |---|---|---|
 | ![Chance of precipitation chart](docs/screenshots/emery_precipitation.png) | ![Chance of thunder chart](docs/screenshots/emery_thunder.png) | ![Temperature chart overnight, with a dotted line at midnight](docs/screenshots/emery_overnight.png) |
 
-The screenshots come from the emulator with sample values.
+The screenshots come from the emulator, with the NWS forecast for San Francisco on 2026-12-24.
 
 ## Controls
 

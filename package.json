@@ -16,6 +16,15 @@
       "watchface": false
     },
     "capabilities": ["location"],
+    "usesPermissions": [
+      "Location",
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": ["api.weather.gov", "tigerweb.geo.census.gov"]
+        }
+      }
+    ],
     "messageKeys": [
       "Request",
       "Status",

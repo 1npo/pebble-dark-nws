@@ -58,7 +58,7 @@ static void draw_temp(GContext *ctx, int temp)
 {
 	const GFont small_font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
 	const time_t updated = s_forecast->observed ? s_forecast->observed :
-						      s_forecast->start;
+						      s_forecast->received;
 	const bool stale = time(NULL) - updated > STALE_SECS;
 	const bool missing = temp == FORECAST_MISSING;
 	const char *unit = s_forecast->flags & FORECAST_FLAG_METRIC ? "C" : "F";
@@ -179,6 +179,11 @@ static void update_proc(Layer *layer, GContext *ctx)
 	draw_temp(ctx, s_forecast->rows[0].temp);
 	draw_condition(ctx);
 	draw_items(ctx, &s_forecast->rows[0]);
+}
+
+void conditions_update(void)
+{
+	layer_mark_dirty(s_layer);
 }
 
 void conditions_load(Layer *parent, const Forecast *forecast)

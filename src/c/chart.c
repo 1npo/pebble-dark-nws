@@ -7,6 +7,7 @@ static Layer *s_layer;
 static const Forecast *s_forecast;
 static Metric s_metric;
 static int s_top; /* the first visible row */
+static const char *s_note;
 
 static const char *title(void)
 {
@@ -38,14 +39,24 @@ static void draw_title(GContext *ctx)
 {
 	const int first_dot =
 		SCREEN_W - DOT_RIGHT - (METRIC_COUNT - 1) * DOT_STEP;
+	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+	const int title_w = (s_note ? SCREEN_W : first_dot) - TITLE_X;
 
 	graphics_context_set_fill_color(ctx, COLOR_TITLE_BG);
 	graphics_fill_rect(ctx, GRect(0, 0, SCREEN_W, TITLE_H), 0, GCornerNone);
 	graphics_context_set_text_color(ctx, COLOR_TITLE_FG);
-	graphics_draw_text(
-		ctx, title(), fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD),
-		GRect(TITLE_X, TITLE_TEXT_Y, first_dot - TITLE_X, TITLE_H),
-		GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+	graphics_draw_text(ctx, title(), font,
+			   GRect(TITLE_X, TITLE_TEXT_Y, title_w, TITLE_H),
+			   GTextOverflowModeTrailingEllipsis,
+			   GTextAlignmentLeft, NULL);
+	if (s_note) {
+		graphics_draw_text(ctx, s_note, font,
+				   GRect(0, TITLE_TEXT_Y, SCREEN_W - TITLE_X,
+					 TITLE_H),
+				   GTextOverflowModeTrailingEllipsis,
+				   GTextAlignmentRight, NULL);
+		return;
+	}
 
 	graphics_context_set_fill_color(ctx, COLOR_TITLE_FG);
 	graphics_context_set_stroke_color(ctx, COLOR_TITLE_FG);
@@ -283,21 +294,41 @@ void chart_next(void)
 	layer_mark_dirty(s_layer);
 }
 
-void chart_scroll(int rows)
+/* The nearest first row that keeps the list full. */
+static int clamp_top(int top)
 {
 	const int last = s_forecast->count - ROWS_VISIBLE;
-	int top = s_top + rows;
 
 	if (top > last) {
 		top = last;
 	}
-	if (top < 0) {
-		top = 0;
-	}
+	return top < 0 ? 0 : top;
+}
+
+void chart_scroll(int rows)
+{
+	const int top = clamp_top(s_top + rows);
+
 	if (top != s_top) {
 		s_top = top;
 		layer_mark_dirty(s_layer);
 	}
+}
+
+void chart_set_note(const char *note)
+{
+	s_note = note;
+	layer_mark_dirty(s_layer);
+}
+
+void chart_update(int rows_past)
+{
+	/* At the top, stay on now. */
+	if (s_top > 0) {
+		s_top -= rows_past;
+	}
+	s_top = clamp_top(s_top);
+	layer_mark_dirty(s_layer);
 }
 
 void chart_load(Layer *parent, const Forecast *forecast)

@@ -18,8 +18,6 @@ How to build, test and change pebble-dark-nws. To install and use it, see the [u
 
 A watch app for the Pebble `emery` platform (200x228). The watch side is C with the Pebble SDK; the phone side is ES5 JavaScript (PebbleKit JS) that fetches NWS data.
 
-**Note (2026-12-23):** the two sides aren't connected yet. `main.c` shows `sample.c`, and the watch ignores what the phone sends.
-
 ## Getting started
 
 You need the [Pebble SDK](https://developer.repebble.com), Node.js, `gcc`, `clang-format`, and the font described in the [user guide](user-guide.md#install-the-app). There are no packages to install.
@@ -57,29 +55,35 @@ wscript          build rules
 
 ```mermaid
 flowchart LR
-    sample[sample.c] --> main[main.c]
-    main --> conditions[conditions.c]
+    main[main.c] --> conditions[conditions.c]
     main --> chart[chart.c]
-    index[src/pkjs/index.js] --> location[location.js] --> census[US Census TIGERweb]
+    main <--> comm[comm.c]
+    comm <-->|AppMessage| index[src/pkjs/index.js]
+    comm <--> storage[(persistent storage)]
+    index --> location[location.js] --> census[US Census TIGERweb]
     index --> nws[nws.js] --> api[api.weather.gov]
     index --> encode[encode.js]
-    index -.->|AppMessage, not yet read| main
 ```
+
+The phone fetches when the app opens (`ready`) and when the watch sends `Request`, which it does on each new hour. The watch saves every good forecast and restores it at launch.
 
 ### Watch side
 
 | File | Holds |
 |---|---|
-| `main.c` | Window and buttons |
+| `main.c` | Window, buttons, hourly tick, status messages and notes |
+| `comm.c` | AppMessage, persistence, the current state |
 | `layout.h` | All geometry and chart colors |
-| `forecast.c` | The data model and row decoding |
+| `forecast.c` | The data model, row decoding, dropping past hours |
 | `scale.c` | Value ranges and horizontal positions |
 | `conditions.c` | Top section |
 | `chart.c` | Title strip, rows, scroll position |
 | `icons.c` | Wind arrow, droplet, umbrella |
-| `sample.c` | Made-up weather |
+| `sample.c` | Made-up weather, used when `SAMPLE_DATA` in `sample.h` is 1 |
 
 `forecast.c` and `scale.c` make no Pebble calls, so the host tests can build them. Keep new logic that needs testing there.
+
+**Saved forecast.** A header, the row bytes and the label text, each array split into 256 byte values (Pebble's limit per key). The header is written last, so a partial save is never restored. Raise `SAVE_VERSION` in `comm.c` when the layout changes.
 
 ### Phone side
 
@@ -111,6 +115,10 @@ The grid request must succeed. A failed observation or hourly forecast only leav
 
 One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` wind, gust, direction (0-7 for N to NW, 8 calm), precipitation, thunder, sky cover and label index. Missing is `-32768` for `int16` and `255` for `uint8`. The phone converts to the chosen units.
 
+### Permissions
+
+`usesPermissions` in `package.json` lists what the phone code may use: location, and each host it calls. **Add a new host there**, or the phone refuses the request. The emulator only warns.
+
 ### NWS data
 
 | Need | Endpoint |
@@ -134,13 +142,14 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 ### Move or resize something
 
 1. Edit `src/c/layout.h`.
-2. Check screenshots of all 5 charts, in 24-hour mode (`pebble emu-time-format --format 24h`), and with long values (edit `sample.c` temporarily).
+2. Set `SAMPLE_DATA` to 1 in `sample.h`, which shows fixed weather with every cloud level, a storm and missing values. Set it back to 0 afterwards.
+3. Check screenshots of all 5 charts, in 24-hour mode (`pebble emu-time-format --format 24h`), and with long values (edit `sample.c` temporarily).
 
 ### Add or change a condition word
 
 1. Edit the tables in `src/pkjs/lib/labels.js`.
 2. Add a case to `test/labels.test.js`.
-3. **Check it on screen.** A short form must be no wider than `CHC RAIN`. The character limit in `labels.js` doesn't guarantee that, and a wide word is cut off without any error. Put it in a label in `sample.c`, at a low value, and take a screenshot.
+3. **Check it on screen.** A short form must be no wider than `CHC RAIN`. The character limit in `labels.js` doesn't guarantee that, and a wide word is cut off without any error. Put it in a label in `sample.c`, at a low value, set `SAMPLE_DATA` to 1 and take a screenshot.
 
 ### Change a value in a row
 
@@ -173,9 +182,22 @@ Run everything with the commands in [Getting started](#getting-started), or one 
 - `test/fixtures/` holds trimmed NWS responses for downtown Denver.
 - Drawing and buttons have no automated tests. Check them in the emulator, with `pebble emu-button click select --emulator emery --vnc`.
 
+### Test with live data and states
+
+```sh
+pebble emu-set-location --emulator emery --vnc 39.7392 -104.9903   # downtown Denver; --clear to undo
+pebble install --emulator emery --vnc
+# 10001 is Status; the numbers are in build/js/message_keys.json
+pebble send-app-message --emulator emery --vnc --int 10001=3       # NO NETWORK
+```
+
+- Without `emu-set-location`, the emulator finds your location from your IP address.
+- **No forecast:** send a whole message with `StartTime` in the past, then a status.
+- **Silent phone** (`Loading…`, `NO PHONE`): comment out the `ready` listener in `index.js` and reinstall. `emu-bt-connection --connected no` doesn't stop the emulator's JavaScript.
+
 ### Update the screenshots
 
-The images in `docs/screenshots/` are emulator captures of `sample.c`, taken in 12-hour mode after `pebble emu-set-time 09:20:00`. The line that blanks values in `rows[5]` was removed for the capture. Start each name with `emery_`.
+The images in `docs/screenshots/` are emulator captures in 12-hour mode, with live data for San Francisco (`emu-set-location ... 37.7749 -122.4194`). Scroll to where the chart has something to show. Start each name with `emery_`.
 
 ## Code conventions
 
@@ -197,7 +219,7 @@ The version is `version` in `package.json`. There is no CI and no release proces
 - **Thunder probability can be empty** for a whole grid. `grid.js` then estimates it from the forecast's thunderstorm wording, and the chart title says `(EST)`.
 - **Observations are often partly empty**, sometimes with no condition text at all.
 - **Hyphens break lines badly** on the watch, so `labels.js` removes them.
-- **The app's JavaScript runs although the watch ignores it**, so it asks for location already.
+- **Stale rows are dropped in RAM, not in storage.** `forecast_drop_past()` moves the current hour to `rows[0]` and takes the condition from its label.
 
 ## LLM prompts
 

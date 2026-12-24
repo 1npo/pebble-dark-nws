@@ -422,7 +422,19 @@ fresh data.
 
 ### Results
 
-_Not started._
+Built 2026-12-24 on `feat/live-data`, and approved when phase 4 started. These
+notes were written then, from the code and the commits.
+
+- `comm.c` receives, saves and restores the forecast. A change to the saved
+  layout means raising `SAVE_VERSION`.
+- The watch gives the phone a minute to answer, then shows `NO PHONE`.
+- The hourly rollover is in; nothing was cut.
+- `sample.c` is kept behind `SAMPLE_DATA` in `sample.h`, which is 0.
+- `usesPermissions` was added to `package.json`. A new host the phone calls
+  must be listed there.
+- The screenshots are of San Francisco on 2026-12-24.
+- Which states were checked in screenshots, and what the watch review covered,
+  were not recorded.
 
 ## Phase 4: Settings, polish, docs
 
