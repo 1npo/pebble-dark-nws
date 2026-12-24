@@ -514,4 +514,27 @@ with nothing clipped, and emery looks unchanged.
 
 ### Results
 
-_Not started._
+Built 2026-12-24 on `feat/small-screens`. No platform was dropped.
+
+- `layout.h` has two sets. 144x168: conditions 52 px (temperature
+  `FONT_TEMP_26`, condition `GOTHIC_14`, the rest `GOTHIC_18_BOLD`), title 14,
+  6 rows of 17 px in `GOTHIC_14_BOLD`, cloud bar 6 px wide.
+- Condition words are kept, which leaves the pills only x=89 to 140. They travel
+  about 20 px, against about 55 on emery. Dropping the words on small screens
+  would roughly triple that, and is the user's call.
+- A value of 3 characters (`100%`, `-12°`) widens its pill by 4 px.
+- When a status note leaves no room, the title drops its unit. `DEW PT` and
+  `THUNDER % EST` are the short titles.
+- A long condition ends in `…` (seen with `SLT CHC RAIN AND SNOW SHWRS`).
+- Black and white: 5 cloud levels in quarter dithers, dotted leader lines, black
+  pill borders. The "Cloud bar colors" setting is hidden with Clay's
+  `capabilities`.
+- Free heap: basalt 53446, diorite 53426, flint 53318 of 64 KB; emery 118853 of
+  128 KB.
+- Emery: all 5 charts matched a build from before this phase pixel for pixel,
+  both showing sample data.
+- Checked in the emulator on the new platforms: all 5 charts with live data, and
+  past midnight. With sample data: worst-case values on basalt and diorite
+  (also scrolled to the end), and metric titles on flint.
+- Not checked: any of the three on a real watch, the full-screen status messages
+  at 144x168, and the settings page.

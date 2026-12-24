@@ -16,7 +16,7 @@ How to build, test and change pebble-dark-nws. To install and use it, see the [u
 
 ## Overview
 
-A watch app for the Pebble `emery` platform (200x228). The watch side is C with the Pebble SDK; the phone side is ES5 JavaScript (PebbleKit JS) that fetches NWS data.
+A watch app for the Pebble platforms `emery` (200x228), and `basalt`, `diorite` and `flint` (144x168). `diorite` and `flint` are black and white. The watch side is C with the Pebble SDK; the phone side is ES5 JavaScript (PebbleKit JS) that fetches NWS data.
 
 ## Getting started
 
@@ -76,7 +76,7 @@ The watch decides, because only it knows what it has saved. At launch the phone 
 |---|---|
 | `main.c` | Window, buttons, hourly tick, status messages and notes |
 | `comm.c` | AppMessage, persistence, the current state, the cloud color setting |
-| `layout.h` | All geometry and chart colors |
+| `layout.h` | Geometry, fonts and chart colors: one set for `emery`, one for the 144x168 watches |
 | `forecast.c` | The data model, row decoding, dropping past hours |
 | `scale.c` | Value ranges and horizontal positions |
 | `conditions.c` | Top section |
@@ -140,7 +140,9 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 ### Design decisions
 
 - **A change of location or units clears the cached places and fetches again.** If a fetch is already running, its result is dropped and the fetch repeats.
-- **`emery` only.** The layout is sized for 200x228.
+- **Two layouts**, chosen at compile time by `PBL_PLATFORM_EMERY`. The 144x168 one has 6 rows, smaller fonts and shorter titles.
+- **No `aplite`**, which has very little memory.
+- **The small screens keep the condition words**, so their pills travel much less than on `emery`: `PILL_X_MIN` must leave room for the widest short word.
 - **The chart is one custom `Layer`**, not a `ScrollLayer`, which would claim Up and Down.
 - **Positions are scaled over all 49 rows**, not only the visible ones, so the curve doesn't shift while scrolling.
 - **The observation is merged field by field** over the forecast, because stations often leave values out.
@@ -151,9 +153,9 @@ One row, little-endian: `int16` temperature, `int16` dew point, then `uint8` win
 
 ### Move or resize something
 
-1. Edit `src/c/layout.h`.
+1. Edit `src/c/layout.h`, in the set for the screen size you mean to change.
 2. Set `SAMPLE_DATA` to 1 in `sample.h`, which shows fixed weather with every cloud level, a storm and missing values. Set it back to 0 afterwards.
-3. Check screenshots of all 5 charts, in 24-hour mode (`pebble emu-time-format --format 24h`), and with long values (edit `sample.c` temporarily).
+3. Check screenshots of all 5 charts on every platform (`--emulator basalt`, and so on), in 24-hour mode (`pebble emu-time-format --format 24h`), and with long values (edit `sample.c` temporarily).
 
 ### Add or change a condition word
 
@@ -222,7 +224,7 @@ It needs a browser on this machine. Without one, set `BROWSER` to a script that 
 
 ### Update the screenshots
 
-The images in `docs/screenshots/` are emulator captures in 12-hour mode, with live data for San Francisco (`emu-set-location ... 37.7749 -122.4194`). Scroll to where the chart has something to show. Start each name with `emery_`.
+The images in `docs/screenshots/` are emulator captures in 12-hour mode, with live data for San Francisco (`emu-set-location ... 37.7749 -122.4194`). There are six per platform: the 5 charts and the temperature chart past midnight. Name each `<platform>_<chart>.png`. Check the time format before capturing: an emulator can come back in 24-hour mode after you switch platforms.
 
 ## Code conventions
 
@@ -242,7 +244,7 @@ The version is `version` in `package.json`. There is no CI and no release proces
 - **The tick handler also runs on subscribing**, so `hour_tick()` in `main.c` checks that the hour has changed. Without that, every launch fetches.
 - **The emulator is shared.** Every project on the machine uses the same one per platform.
 - **NWS grid values are intervals** such as `2026-12-23T13:00:00+00:00/PT3H`. A value holds for every hour of its interval, and durations can include days.
-- **Thunder probability can be empty** for a whole grid. `grid.js` then estimates it from the forecast's thunderstorm wording, and the chart title says `(EST)`.
+- **Thunder probability can be empty** for a whole grid. `grid.js` then estimates it from the forecast's thunderstorm wording, and the chart title says `EST`.
 - **Observations are often partly empty**, sometimes with no condition text at all.
 - **Hyphens break lines badly** on the watch, so `labels.js` removes them.
 - **Stale rows are dropped in RAM, not in storage.** `forecast_drop_past()` moves the current hour to `rows[0]` and takes the condition from its label.

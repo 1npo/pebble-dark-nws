@@ -13,7 +13,7 @@ How to install and read the pebble-dark-nws watch app. To change its code, see t
 
 ## Install the app
 
-You need a Pebble Time 2 paired with the Pebble phone app, and a computer with the [Pebble SDK](https://developer.repebble.com), `git` and [npm](https://nodejs.org).
+You need a Pebble Time 2, Pebble Time, Pebble Time Steel, Pebble 2 or Pebble 2 Duo paired with the Pebble phone app, and a computer with the [Pebble SDK](https://developer.repebble.com), `git` and [npm](https://nodejs.org).
 
 1. **Get the code.**
 
@@ -61,11 +61,11 @@ The current conditions stay in place while you scroll.
 
 ### Hourly chart
 
-The black strip names the chart and its unit, and its five dots show which one you're on. Each row below it is one hour, from `NOW` to 48 hours ahead. The thin bar on the right shows how far you have scrolled: at the top you are at `NOW`, at the bottom 48 hours out.
+The black strip names the chart and its unit, and its five dots show which one you're on. On the smaller screens some names are shorter (`DEW PT`), and the unit is left off when a [status note](#loading-updating-and-errors) needs the room. Each row below it is one hour, from `NOW` to 48 hours ahead. The thin bar on the right shows how far you have scrolled: at the top you are at `NOW`, at the bottom 48 hours out.
 
 | Part of a row | Meaning |
 |---|---|
-| Color bar | Cloud cover: sky blue (clear), pale blue, white, light gray, dark gray (overcast). The [gray setting](#settings) uses white, light gray and dark gray. |
+| Bar on the left | Cloud cover. Color watches: sky blue (clear), pale blue, white, light gray, dark gray (overcast), or white, light gray and dark gray with the [gray setting](#settings). Black and white watches: white (clear), three dot patterns, black (overcast). |
 | Time | `NOW`, then `10A`, `11A`, `12P`. Two digits (`15`) if your watch uses 24-hour time. |
 | Words | The condition, shown only when it changes. Shortened to fit: `M CLDY` is mostly cloudy, `CHC RAIN` is a chance of rain. |
 | Value | Further right means higher |
@@ -115,7 +115,7 @@ In the Pebble phone app, open the settings of pebble-dark-nws while the app is o
 | Use phone location | Gets the forecast for where your phone is | On |
 | City, State | The place to use when phone location is off or unavailable. Enter a city or town name, such as `Denver`. | No city |
 | Units | °F and mph, or °C and km/h | °F and mph |
-| Cloud bar colors | **Color**, or **Gray**: white under 25% cover, light gray to 69%, dark gray above | Color |
+| Cloud bar colors | **Color**, or **Gray**: white under 25% cover, light gray to 69%, dark gray above. Color watches only. | Color |
 
 A change of location or units fetches a new forecast right away. Until it arrives, or if it fails, the watch shows the old one.
 
@@ -140,5 +140,6 @@ To see the app's logs, run `pebble install --cloudpebble --logs`.
 ## Limitations
 
 - Hours are labeled in the watch's time zone.
-- Pebble Time 2 (`emery`) only.
+- No support for the original Pebble and Pebble Steel (`aplite`) or the round watches.
+- A long condition is cut off with `…` on the smaller screens.
 - NWS covers the US and its territories only.
