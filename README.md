@@ -1,12 +1,14 @@
 # pebble-dark-nws
 
-A weather app for the Pebble Time 2 that shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
+A weather app for Pebble watches that shows current conditions and 48 hours of hourly forecast from the US National Weather Service, in the style of Dark Sky.
 
 The phone fetches the forecast for where you are, or for a city you choose, and the watch keeps the last one, so it shows as soon as you open the app.
 
 ## Screenshots
 
-Each row is an hour. The further right a value sits, the higher it is, so the column of values draws the shape of the day. The bar on the left is cloud cover: blue for clear, then paler to gray, or grays only if you prefer.
+Each row is an hour. The further right a value sits, the higher it is, so the column of values draws the shape of the day. The bar on the left is cloud cover. On color watches it is blue for clear, then paler to gray, or grays only if you prefer. On black and white watches it is white for clear, then a darker dot pattern up to solid black.
+
+On the Pebble Time 2:
 
 | Temperature | Dew point | Wind |
 |---|---|---|
@@ -16,7 +18,13 @@ Each row is an hour. The further right a value sits, the higher it is, so the co
 |---|---|---|
 | ![Chance of precipitation chart](docs/screenshots/emery_precipitation.png) | ![Chance of thunder chart](docs/screenshots/emery_thunder.png) | ![Temperature chart overnight, with a dotted line at midnight](docs/screenshots/emery_overnight.png) |
 
-The screenshots come from the emulator, with the NWS forecast for San Francisco on 2026-12-24.
+On the smaller screens:
+
+| Pebble Time (`basalt`) | Pebble 2 (`diorite`) | Pebble 2 Duo (`flint`) |
+|---|---|---|
+| ![Temperature chart on a Pebble Time](docs/screenshots/basalt_temperature.png) | ![Wind chart on a Pebble 2](docs/screenshots/diorite_wind.png) | ![Precipitation chart on a Pebble 2 Duo](docs/screenshots/flint_precipitation.png) |
+
+Every chart for every watch is in [`docs/screenshots/`](docs/screenshots/). The screenshots come from the emulator, with the NWS forecast for San Francisco on 2026-12-24.
 
 ## Controls
 
@@ -29,11 +37,11 @@ The screenshots come from the emulator, with the NWS forecast for San Francisco 
 
 ## Settings
 
-Open the app's settings in the Pebble phone app to choose the location, °F and mph or °C and km/h, and the cloud bar colors. See [Settings](docs/user-guide.md#settings).
+Open the app's settings in the Pebble phone app to choose the location, °F and mph or °C and km/h, and, on color watches, the cloud bar colors. See [Settings](docs/user-guide.md#settings).
 
 ## Build and install
 
-You need the [Pebble SDK](https://developer.repebble.com), a Pebble Time 2 paired with the Pebble phone app, and the font file `IosevkaTermNerdFont-Bold.ttf`, which is not in this repository. Take it from `IosevkaTerm.zip` on the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads).
+You need the [Pebble SDK](https://developer.repebble.com), one of the [supported watches](#goals-and-status) paired with the Pebble phone app, and the font file `IosevkaTermNerdFont-Bold.ttf`, which is not in this repository. Take it from `IosevkaTerm.zip` on the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads).
 
 ```sh
 mkdir -p resources/fonts
@@ -47,7 +55,16 @@ pebble install --cloudpebble   # sends it to your watch through your phone
 
 A small, readable take on Dark Sky's hourly view, using free NWS data. Weather covers the US and its territories only.
 
-Status: experimental. A personal project with one maintainer, for the Pebble Time 2 (`emery`) only.
+Status: experimental. A personal project with one maintainer. Supported watches:
+
+| Watch | Platform |
+|---|---|
+| Pebble Time 2 | `emery` |
+| Pebble Time, Pebble Time Steel | `basalt` |
+| Pebble 2 | `diorite` |
+| Pebble 2 Duo | `flint` |
+
+The smaller screens have only been checked in the emulator. The original Pebble and Pebble Steel (`aplite`) and the round watches are not supported.
 
 ## Documentation
 

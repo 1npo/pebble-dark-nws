@@ -28,6 +28,7 @@ module.exports = [
 				{ label: '°C and km/h', value: 'si' }
 			  ] },
 			{ type: 'radiogroup', messageKey: 'CloudColors', label: 'Cloud bar colors',
+			  capabilities: ['COLOR'],
 			  defaultValue: 'color',
 			  options: [
 				{ label: 'Color', value: 'color' },

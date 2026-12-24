@@ -3,6 +3,8 @@
 #include "layout.h"
 #include "scale.h"
 
+#define TITLE_NOTE_GAP 3
+
 static Layer *s_layer;
 static const Forecast *s_forecast;
 static Metric s_metric;
@@ -12,6 +14,15 @@ static bool s_gray;
 static Animation *s_anim;
 static int s_offset; /* pixels the rows are still short of s_top */
 static int s_offset_from;
+
+/* Shorter titles where the screen is narrow. */
+#ifdef PBL_PLATFORM_EMERY
+#define DEW_POINT "DEW POINT"
+#define THUNDER_ESTIMATED "THUNDER % (EST)"
+#else
+#define DEW_POINT "DEW PT"
+#define THUNDER_ESTIMATED "THUNDER % EST"
+#endif
 
 static const char *title(void)
 {
@@ -24,19 +35,37 @@ static const char *title(void)
 				"TEMP \xc2\xb0"
 				"F";
 	case METRIC_DEWPOINT:
-		return metric ? "DEW POINT \xc2\xb0"
-				"C" :
-				"DEW POINT \xc2\xb0"
-				"F";
+		return metric ? DEW_POINT " \xc2\xb0"
+					  "C" :
+				DEW_POINT " \xc2\xb0"
+					  "F";
 	case METRIC_WIND:
 		return metric ? "WIND KM/H" : "WIND MPH";
 	case METRIC_PRECIP:
 		return "PRECIP %";
 	default:
 		return s_forecast->flags & FORECAST_FLAG_THUNDER_ESTIMATED ?
-			       "THUNDER % (EST)" :
+			       THUNDER_ESTIMATED :
 			       "THUNDER %";
 	}
+}
+
+/* The name alone, for when a note leaves no room for the unit. */
+static const char *short_title(void)
+{
+	static const char *const NAMES[METRIC_COUNT] = {
+		"TEMP", DEW_POINT, "WIND", "PRECIP", "THUNDER",
+	};
+
+	return NAMES[s_metric];
+}
+
+static int title_width(const char *text, GFont font)
+{
+	return graphics_text_layout_get_content_size(
+		       text, font, GRect(0, 0, 2 * SCREEN_W, TITLE_H),
+		       GTextOverflowModeWordWrap, GTextAlignmentLeft)
+		.w;
 }
 
 static void draw_title(GContext *ctx)
@@ -44,12 +73,21 @@ static void draw_title(GContext *ctx)
 	const int first_dot =
 		SCREEN_W - DOT_RIGHT - (METRIC_COUNT - 1) * DOT_STEP;
 	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
-	const int title_w = (s_note ? SCREEN_W : first_dot) - TITLE_X;
+	const char *name = title();
+	int title_w = first_dot - TITLE_X;
+
+	if (s_note) {
+		title_w = SCREEN_W - 2 * TITLE_X - TITLE_NOTE_GAP -
+			  title_width(s_note, font);
+		if (title_width(name, font) > title_w) {
+			name = short_title();
+		}
+	}
 
 	graphics_context_set_fill_color(ctx, COLOR_TITLE_BG);
 	graphics_fill_rect(ctx, GRect(0, 0, SCREEN_W, TITLE_H), 0, GCornerNone);
 	graphics_context_set_text_color(ctx, COLOR_TITLE_FG);
-	graphics_draw_text(ctx, title(), font,
+	graphics_draw_text(ctx, name, font,
 			   GRect(TITLE_X, TITLE_TEXT_Y, title_w, TITLE_H),
 			   GTextOverflowModeTrailingEllipsis,
 			   GTextAlignmentLeft, NULL);
@@ -76,6 +114,7 @@ static void draw_title(GContext *ctx)
 	}
 }
 
+#ifdef PBL_COLOR
 static GColor cloud_color(uint8_t sky)
 {
 	if (sky <= 12) {
@@ -98,19 +137,51 @@ static GColor cloud_gray(uint8_t sky)
 	return sky <= 69 ? GColorLightGray : GColorDarkGray;
 }
 
-static void draw_cloud(GContext *ctx, uint8_t sky, int y)
+static void fill_cloud(GContext *ctx, uint8_t sky, int y, int scrolled)
+{
+	graphics_context_set_fill_color(ctx, s_gray ? cloud_gray(sky) :
+						      cloud_color(sky));
+	graphics_fill_rect(ctx, GRect(CLOUD_X, y, CLOUD_W, ROW_H), 0,
+			   GCornerNone);
+}
+#else
+/*
+ * Dithered in quarters, darker with more cloud, with the same limits as the
+ * colors. The pattern is fixed to the rows, so it moves with them and joins up
+ * from one to the next.
+ */
+static void fill_cloud(GContext *ctx, uint8_t sky, int y, int scrolled)
+{
+	const int quarters = (sky > 12) + (sky > 37) + (sky > 62) + (sky > 87);
+
+	graphics_context_set_stroke_color(ctx, GColorBlack);
+	for (int dy = 0; dy < ROW_H; dy++) {
+		const int down = scrolled + dy;
+
+		for (int x = 0; x < CLOUD_W; x++) {
+			/* The order in which a 2x2 cell's pixels turn black */
+			static const uint8_t ORDER[2][2] = { { 0, 2 },
+							     { 3, 1 } };
+
+			if (ORDER[down % 2][x % 2] < quarters) {
+				graphics_draw_pixel(ctx, GPoint(CLOUD_X + x,
+								y + dy));
+			}
+		}
+	}
+}
+#endif
+
+/* scrolled is how far the row's top is down the whole list. */
+static void draw_cloud(GContext *ctx, uint8_t sky, int y, int scrolled)
 {
 	if (sky == FORECAST_MISSING_U8) {
 		return;
 	}
 
-	const GColor color = s_gray ? cloud_gray(sky) : cloud_color(sky);
-
-	graphics_context_set_fill_color(ctx, color);
-	graphics_fill_rect(ctx, GRect(CLOUD_X, y, CLOUD_W, ROW_H), 0,
-			   GCornerNone);
+	fill_cloud(ctx, sky, y, scrolled);
 	/* The sides only, so that the segments join up. */
-	graphics_context_set_stroke_color(ctx, GColorDarkGray);
+	graphics_context_set_stroke_color(ctx, COLOR_CLOUD_BORDER);
 	graphics_draw_line(ctx, GPoint(CLOUD_X, y),
 			   GPoint(CLOUD_X, y + ROW_H - 1));
 	graphics_draw_line(ctx, GPoint(CLOUD_X + CLOUD_W - 1, y),
@@ -130,7 +201,7 @@ static void format_hour(char *buf, size_t size, const struct tm *when)
 
 static void draw_day_break(GContext *ctx, int y)
 {
-	graphics_context_set_stroke_color(ctx, GColorDarkGray);
+	graphics_context_set_stroke_color(ctx, COLOR_PILL_BORDER);
 	for (int x = CLOUD_X + CLOUD_W + 2; x < SCROLLBAR_X - 1; x += 3) {
 		graphics_draw_pixel(ctx, GPoint(x, y));
 	}
@@ -140,12 +211,12 @@ static int pill_width(void)
 {
 	switch (s_metric) {
 	case METRIC_WIND:
-		return 44;
+		return PILL_W_WIND;
 	case METRIC_PRECIP:
 	case METRIC_THUNDER:
-		return 45;
+		return PILL_W_PERCENT;
 	default:
-		return 38;
+		return PILL_W_TEMP;
 	}
 }
 
@@ -153,8 +224,8 @@ static void draw_pill(GContext *ctx, GFont font, const HourRow *row, GRect pill)
 {
 	const int value = forecast_value(row, s_metric);
 	const char *fmt = "%d%%";
-	GRect text = GRect(pill.origin.x, pill.origin.y - 3, pill.size.w,
-			   ROW_TEXT_H);
+	GRect text = GRect(pill.origin.x, pill.origin.y + PILL_TEXT_Y,
+			   pill.size.w, ROW_TEXT_H);
 	char buf[8];
 
 	if (s_metric == METRIC_TEMP || s_metric == METRIC_DEWPOINT) {
@@ -234,14 +305,28 @@ static int draw_label(GContext *ctx, const Label *label, int pill_left, int y)
 	return LINE_X + width + LABEL_GAP;
 }
 
+static void draw_leader(GContext *ctx, int from, int to, int y)
+{
+	graphics_context_set_stroke_color(ctx, COLOR_LINE);
+#ifdef PBL_COLOR
+	graphics_draw_line(ctx, GPoint(from, y), GPoint(to, y));
+#else
+	/* Dotted, as a solid black line would be too heavy. */
+	for (int x = from; x <= to; x += 2) {
+		graphics_draw_pixel(ctx, GPoint(x, y));
+	}
+#endif
+}
+
 static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 {
 	const HourRow *row = &s_forecast->rows[index];
 	const time_t when = s_forecast->start + index * 3600;
 	const struct tm *local = localtime(&when);
 	const int width = pill_width();
-	const int x = scale_x(range, forecast_value(row, s_metric), PILL_X_MIN,
-			      PILL_X_MAX - width);
+	const int value = forecast_value(row, s_metric);
+	int x = scale_x(range, value, PILL_X_MIN, PILL_X_MAX - width);
+	int extra = 0;
 	const int middle = y + ROW_H / 2;
 	char label[8] = "NOW";
 
@@ -252,7 +337,13 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 		draw_day_break(ctx, y);
 	}
 
-	draw_cloud(ctx, row->sky, y);
+	/* A wider pill grows leftward, but not into the condition words. */
+	if (value != FORECAST_MISSING && (value >= 100 || value <= -10)) {
+		extra = PILL_WIDE_EXTRA;
+		x = x - extra > PILL_X_MIN ? x - extra : PILL_X_MIN;
+	}
+
+	draw_cloud(ctx, row->sky, y, index * ROW_H);
 	graphics_draw_text(ctx, label, font,
 			   GRect(TIME_X, y + ROW_TEXT_Y, TIME_W, ROW_TEXT_H),
 			   GTextOverflowModeWordWrap, GTextAlignmentRight,
@@ -262,11 +353,9 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 		draw_label(ctx, forecast_new_label(s_forecast, index), x, y);
 
 	if (x - LINE_GAP > line_x) {
-		graphics_context_set_stroke_color(ctx, COLOR_LINE);
-		graphics_draw_line(ctx, GPoint(line_x, middle),
-				   GPoint(x - LINE_GAP, middle));
+		draw_leader(ctx, line_x, x - LINE_GAP, middle);
 	}
-	draw_pill(ctx, font, row, GRect(x, y + 1, width, PILL_H));
+	draw_pill(ctx, font, row, GRect(x, y + 1, width + extra, PILL_H));
 }
 
 /* How far down the forecast the visible rows are. */
@@ -294,7 +383,7 @@ static void draw_scrollbar(GContext *ctx)
 
 static void update_proc(Layer *layer, GContext *ctx)
 {
-	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+	const GFont font = fonts_get_system_font(ROW_FONT);
 	const Range range = scale_range(s_forecast, s_metric);
 
 	/* In mid-scroll, parts of a row show at the top and bottom. */
