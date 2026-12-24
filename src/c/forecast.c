@@ -1,5 +1,7 @@
 #include "forecast.h"
 
+#include <string.h>
+
 static int16_t read_int16(const uint8_t *p)
 {
 	return (int16_t)(p[0] | (p[1] << 8));
@@ -30,9 +32,52 @@ bool forecast_decode_rows(Forecast *f, const uint8_t *data, size_t len)
 			.precip = p[7],
 			.thunder = p[8],
 			.sky = p[9],
+			.label = p[10],
 		};
 	}
 	return true;
+}
+
+/* Copy up to a delimiter, and return the position of that delimiter. */
+static const char *copy_field(char *out, size_t size, const char *in,
+			      const char *delimiters)
+{
+	const size_t len = strcspn(in, delimiters);
+	const size_t kept = len < size ? len : size - 1;
+
+	memcpy(out, in, kept);
+	out[kept] = '\0';
+	return in + len;
+}
+
+void forecast_decode_labels(Forecast *f, const char *text)
+{
+	f->label_count = 0;
+	while (*text && f->label_count < FORECAST_LABELS) {
+		Label *label = &f->labels[f->label_count++];
+
+		text = copy_field(label->full, sizeof(label->full), text,
+				  "|\n");
+		if (*text == '|') {
+			text++;
+		}
+		text = copy_field(label->brief, sizeof(label->brief), text,
+				  "\n");
+		if (*text) {
+			text++;
+		}
+	}
+}
+
+const Label *forecast_new_label(const Forecast *f, int index)
+{
+	const uint8_t label = f->rows[index].label;
+
+	if (label >= f->label_count ||
+	    (index > 0 && f->rows[index - 1].label == label)) {
+		return NULL;
+	}
+	return &f->labels[label];
 }
 
 int forecast_value(const HourRow *row, Metric metric)

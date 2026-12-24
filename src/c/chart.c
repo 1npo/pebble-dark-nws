@@ -63,13 +63,21 @@ static void draw_title(GContext *ctx)
 
 static void draw_cloud(GContext *ctx, uint8_t sky, int y)
 {
-	GColor color = GColorWhite;
+	GColor color = GColorDarkGray;
 
-	if (sky != FORECAST_MISSING_U8 && sky >= 70) {
-		color = GColorDarkGray;
-	} else if (sky != FORECAST_MISSING_U8 && sky >= 25) {
+	if (sky == FORECAST_MISSING_U8) {
+		return;
+	}
+	if (sky <= 12) {
+		color = GColorPictonBlue;
+	} else if (sky <= 37) {
+		color = GColorCeleste;
+	} else if (sky <= 62) {
+		color = GColorWhite;
+	} else if (sky <= 87) {
 		color = GColorLightGray;
 	}
+
 	graphics_context_set_fill_color(ctx, color);
 	graphics_fill_rect(ctx, GRect(CLOUD_X, y, CLOUD_W, ROW_H), 0,
 			   GCornerNone);
@@ -160,6 +168,55 @@ static void draw_pill(GContext *ctx, GFont font, const HourRow *row, GRect pill)
 			   GTextAlignmentCenter, NULL);
 }
 
+static int label_width(const char *text, GFont font)
+{
+	return graphics_text_layout_get_content_size(
+		       text, font, GRect(0, 0, SCREEN_W, LABEL_H),
+		       GTextOverflowModeWordWrap, GTextAlignmentLeft)
+		.w;
+}
+
+/*
+ * Draw the condition words beside a pill, and return where the line starts. In
+ * order of preference: full before, full after, brief before with no
+ * line, brief after, and then brief cut short on the wider side.
+ */
+static int draw_label(GContext *ctx, const Label *label, int pill_left,
+		      int pill_right, int y)
+{
+	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
+	int before = pill_left - LINE_GAP - LABEL_MIN_LINE - LABEL_GAP - LINE_X;
+	const int after_x = pill_right + LABEL_GAP;
+	const int after = SCREEN_W - after_x;
+
+	if (!label) {
+		return LINE_X;
+	}
+
+	const char *text = label->full;
+	int width = label_width(text, font);
+
+	if (width > before && width > after && label->brief[0]) {
+		text = label->brief;
+		width = label_width(text, font);
+		before += LABEL_MIN_LINE + LABEL_GAP; /* no line needed */
+	}
+
+	const bool is_before = width <= before ||
+			       (width > after && before > after);
+	const int room = is_before ? before : after;
+
+	if (width > room) {
+		width = room;
+	}
+	graphics_draw_text(ctx, text, font,
+			   GRect(is_before ? LINE_X : after_x, y + LABEL_Y,
+				 width, LABEL_H),
+			   GTextOverflowModeTrailingEllipsis,
+			   GTextAlignmentLeft, NULL);
+	return is_before ? LINE_X + width + LABEL_GAP : LINE_X;
+}
+
 static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 {
 	const HourRow *row = &s_forecast->rows[index];
@@ -169,7 +226,7 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 	const int x = scale_x(range, forecast_value(row, s_metric), PILL_X_MIN,
 			      PILL_X_MAX - width);
 	const int middle = y + ROW_H / 2;
-	char label[8] = "Now";
+	char label[8] = "NOW";
 
 	if (index > 0) {
 		format_hour(label, sizeof(label), local);
@@ -183,9 +240,13 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 			   GRect(TIME_X, y + ROW_TEXT_Y, TIME_W, ROW_TEXT_H),
 			   GTextOverflowModeWordWrap, GTextAlignmentRight,
 			   NULL);
-	if (x - LINE_GAP > LINE_X) {
+
+	const int line_x = draw_label(
+		ctx, forecast_new_label(s_forecast, index), x, x + width, y);
+
+	if (x - LINE_GAP > line_x) {
 		graphics_context_set_stroke_color(ctx, COLOR_LINE);
-		graphics_draw_line(ctx, GPoint(LINE_X, middle),
+		graphics_draw_line(ctx, GPoint(line_x, middle),
 				   GPoint(x - LINE_GAP, middle));
 	}
 	draw_pill(ctx, font, row, GRect(x, y + 1, width, PILL_H));

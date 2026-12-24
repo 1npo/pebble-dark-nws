@@ -10,7 +10,7 @@ static const Forecast *s_forecast;
 static int text_width(const char *text, GFont font)
 {
 	return graphics_text_layout_get_content_size(
-		       text, font, GRect(0, 0, SCREEN_W, COND_ITEMS_H),
+		       text, font, GRect(0, 0, SCREEN_W, COND_TEMP_H),
 		       GTextOverflowModeWordWrap, GTextAlignmentLeft)
 		.w;
 }
@@ -31,10 +31,38 @@ static void format(char *buf, size_t size, const char *fmt, int value)
 	}
 }
 
+static int condition_height(GFont font, GRect box)
+{
+	return graphics_text_layout_get_content_size(s_forecast->condition,
+						     font, box,
+						     GTextOverflowModeWordWrap,
+						     GTextAlignmentRight)
+		.h;
+}
+
+/* Two lines in the larger font, or up to three in the smaller one. */
+static void draw_condition(GContext *ctx, int x)
+{
+	GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+	GRect box = GRect(x, 0, SCREEN_W - COND_MARGIN - x, 100);
+	int height = condition_height(font, box);
+
+	if (height > COND_TEXT_H) {
+		font = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+		height = condition_height(font, box);
+	}
+	if (height > COND_TEXT_H) {
+		height = COND_TEXT_H;
+	}
+	/* The fonts have more space above the letters than below. */
+	box.origin.y = (COND_TEXT_H - height) / 2 - 1;
+	box.size.h = height + 4;
+	draw_text(ctx, s_forecast->condition, font, box, GTextAlignmentRight);
+}
+
 static void draw_summary(GContext *ctx, const HourRow *row)
 {
-	const GFont temp_font = fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD);
-	const GFont text_font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+	const GFont temp_font = fonts_get_system_font(FONT_KEY_BITHAM_42_BOLD);
 	const time_t updated = s_forecast->observed ? s_forecast->observed :
 						      s_forecast->start;
 	const bool stale = time(NULL) - updated > STALE_SECS;
@@ -50,17 +78,7 @@ static void draw_summary(GContext *ctx, const HourRow *row)
 		  GRect(COND_MARGIN, COND_TEMP_Y, temp_w + 2, COND_TEMP_H),
 		  GTextAlignmentLeft);
 
-	GRect box = GRect(text_x, COND_TEXT_Y, SCREEN_W - COND_MARGIN - text_x,
-			  2 * COND_TEXT_LINE_H + 2);
-	const GSize size = graphics_text_layout_get_content_size(
-		s_forecast->condition, text_font, box,
-		GTextOverflowModeTrailingEllipsis, GTextAlignmentRight);
-
-	if (size.h <= COND_TEXT_LINE_H + 4) {
-		box.origin.y += COND_TEXT_LINE_H / 3;
-	}
-	draw_text(ctx, s_forecast->condition, text_font, box,
-		  GTextAlignmentRight);
+	draw_condition(ctx, text_x);
 }
 
 /* Dew point, wind and precipitation, spread across the width. */
@@ -79,7 +97,7 @@ static void draw_items(GContext *ctx, const HourRow *row)
 	format(text[2], sizeof(text[2]), "%d%%",
 	       forecast_value(row, METRIC_PRECIP));
 	if (row->gust != FORECAST_MISSING_U8 && row->gust > row->wind) {
-		snprintf(text[1], sizeof(text[1]), "%dg%d", row->wind,
+		snprintf(text[1], sizeof(text[1]), "%dG%d", row->wind,
 			 row->gust);
 	}
 

@@ -13,6 +13,8 @@ static const int8_t CLEAR_TEMPS[24] = { 38, 37, 36, 35, 35, 34, 34, 37,
 static const uint8_t STORM_PRECIP[8] = { 15, 40, 70, 90, 85, 60, 35, 10 };
 static const uint8_t STORM_THUNDER[8] = { 0, 20, 55, 90, 70, 40, 15, 0 };
 
+static const uint8_t STORM_LABELS[8] = { 1, 1, 2, 2, 2, 3, 3, 7 };
+
 void sample_forecast(Forecast *f)
 {
 	const time_t now = time(NULL);
@@ -20,8 +22,17 @@ void sample_forecast(Forecast *f)
 	memset(f, 0, sizeof(*f));
 	f->start = now - now % 3600;
 	f->observed = now;
-	strcpy(f->condition, "Mostly Sunny");
+	strcpy(f->condition, "MOSTLY SUNNY");
 	f->count = FORECAST_ROWS;
+
+	forecast_decode_labels(f, "MOSTLY SUNNY|M SUNNY\n"
+				  "CHANCE RAIN|CHC RAIN\n"
+				  "THUNDERSTORMS|STORMS\n"
+				  "RAIN SHOWERS|SHWRS\n"
+				  "MOSTLY CLOUDY|M CLDY\n"
+				  "CLEAR|CLEAR\n"
+				  "PARTLY CLOUDY|P CLDY\n"
+				  "OVERCAST|OVERCAST");
 
 	const int first_hour = localtime(&f->start)->tm_hour;
 
@@ -40,6 +51,17 @@ void sample_forecast(Forecast *f)
 		row->precip = stormy ? STORM_PRECIP[storm] : 5;
 		row->thunder = stormy ? STORM_THUNDER[storm] : 0;
 		row->sky = stormy ? 95 : (i * 7) % 90;
+		if (stormy) {
+			row->label = STORM_LABELS[storm];
+		} else if (row->sky <= 12) {
+			row->label = 5;
+		} else if (row->sky <= 37) {
+			row->label = 0;
+		} else if (row->sky <= 62) {
+			row->label = 6;
+		} else {
+			row->label = 4;
+		}
 	}
 
 	f->rows[2].wind = 0;

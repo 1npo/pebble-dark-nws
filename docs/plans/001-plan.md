@@ -35,14 +35,15 @@ Made while planning. The user can overrule any of them.
 | Wind arrow | Points where the wind comes **from** (NW is ↖), as chronoscape specifies. Dark Sky pointed the other way. Keep the flip to one constant. Calm is a small circle. |
 | Precipitation | Chance (%), not amount. |
 | Gusts | In the conditions section only (`12g25`), not in the wind chart. |
-| Cloud bar | Cloud cover only, no rain or snow colors. |
-| Condition words | Only in the conditions section, not beside chart rows. |
+| Cloud bar | Cloud cover only, no rain or snow colors. In color by default (user, 2026-12-23): sky blue when clear, then paler to white and gray. |
+| Condition words | In the conditions section, and on a chart row when they differ from the hour before (user, 2026-12-23). All condition text is capitals. |
 | Chart order | Temp, dew point, wind, precipitation, thunder, then around again. |
 | Icons | Drawn in C (`GPath` and primitives), about 11 px. No reliance on font glyphs. |
 
 ### Screen layout (emery)
 
-Starting values, tuned from screenshots. All of them live in `src/c/layout.h`.
+Starting values; the current ones, changed in the phase 1 review, are in its
+Results. All of them live in `src/c/layout.h`.
 
 ```
 +----------------------------------+  y=0
@@ -72,8 +73,8 @@ Starting values, tuned from screenshots. All of them live in `src/c/layout.h`.
 | Pill | rounded rect, left edge from x=52 to 196 minus its width | Width fixed per chart, about 36-42 px |
 
 - A thin dotted line separates 11P from 12A, so the two days can be told apart.
-- Cloud bar: under 25% white with a gray outline, 25-69% light gray, 70% and up
-  dark gray.
+- Cloud bar by cover: to 12% sky blue, to 37% pale blue, to 62% white, to 87%
+  light gray, above that dark gray.
 - Conditions stay put while the chart scrolls.
 - With data over 2 hours old, the temperature has a leading `~`.
 
@@ -106,13 +107,14 @@ A missing value draws `--` at `x_min`, and doesn't count toward the range.
 | Grid URL, station list, hourly URL | `/points/{lat},{lon}` |
 | Temp, dew point, wind, gust, direction, sky cover, PoP, thunder | `forecastGridData` |
 | Current values and condition text | `/stations/{id}/observations/latest` |
-| Condition text fallback | `forecastHourly` `shortForecast` |
+| Condition words for each hour, and the fallback for the current text | `forecastHourly` `shortForecast` |
 
 - Grid values are metric (°C, km/h) and come as intervals such as
   `2026-12-23T13:00:00+00:00/PT3H`. A value holds for every hour of its interval.
   Durations can include days (`P7DT13H`).
-- The grid response was about 240 KB, the hourly one 160 KB. Fetch hourly only
-  when the observation has no text.
+- The grid response was about 240 KB, the hourly one 160 KB. Fetch both, and
+  match hourly periods to rows by `startTime`. If only hourly fails, send no
+  labels.
 - `probabilityOfThunder` was **empty** for the Honolulu, Anchorage and San Juan
   grids, and San Juan's `weather` list still had thunderstorms. For hours it
   doesn't cover, estimate from `weather` entries whose `weather` is
@@ -136,13 +138,20 @@ A missing value draws `--` at `x_min`, and doesn't count toward the range.
 | `StartTime` | Epoch seconds of row 0's hour |
 | `ObsTime` | Epoch seconds of the observation, 0 if none |
 | `Flags` | bit 0 metric, bit 1 thunder estimated |
-| `Condition` | String, at most 31 characters |
-| `Hours` | Byte array, 49 rows of 10 bytes (490) |
+| `Condition` | String in capitals, at most 31 characters. No hyphens, which cause bad line breaks. |
+| `Hours` | Byte array, 49 rows of 11 bytes (539) |
+| `Labels` | String, up to 16 lines of `FULL\|BRIEF` in capitals, separated by newlines |
 
 One row, little-endian: `int16` temp, `int16` dew point, `uint8` wind, `uint8`
 gust, `uint8` direction (0-7 for N to NW, 8 calm), `uint8` PoP, `uint8` thunder,
-`uint8` sky cover. Missing is `-32768` for `int16` and `255` for `uint8`. The
-phone converts to the chosen units. The watch opens a 1024 byte inbox.
+`uint8` sky cover,
+`uint8` index into `Labels`. Missing is `-32768` for `int16` and `255` for `uint8`. The
+phone converts to the chosen units. The watch opens a 2048 byte inbox.
+
+`FULL` is at most 27 characters. `BRIEF` is used when the pill leaves little
+room, and must be about as short as `CHC RAIN` (48 px in `GOTHIC_14`), such as
+`M CLDY`, `STORMS`, `SHWRS`. If there are more than 16 different labels, rows
+past the 16th get no label (255).
 
 The watch finds the current row from `time() - StartTime`, so old data shows the
 right hours and simply ends sooner. The conditions section reads that row. Hour
@@ -160,7 +169,7 @@ labels use the watch's time zone, even for a city in another one.
 | `src/c/chart.c/.h` | Title, rows, scroll state |
 | `src/c/icons.c/.h` | Arrows, droplet, umbrella |
 | `src/c/comm.c/.h` | AppMessage and persistence (phase 3) |
-| `src/pkjs/index.js`, `lib/` | Events; `http`, `location`, `geocode`, `nws`, `grid`, `encode`, `settings`, `config` |
+| `src/pkjs/index.js`, `lib/` | Events; `http`, `location`, `geocode`, `nws`, `grid`, `labels`, `encode`, `settings`, `config` |
 
 The chart is one custom `Layer` that draws only the visible rows, not a
 `ScrollLayer`, which would claim Up and Down.
@@ -256,11 +265,18 @@ and leader lines are visible outdoors, and the scroll step.
 
 ### Results
 
-Built 2026-12-23 on `feat/ui`. Not yet reviewed on the watch.
+Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
 
-- Layout as planned, except: conditions values are at y=32, leader lines run from
-  x=49, and pills span x=54 to 197. Pill widths are 38 (temperatures), 44 (wind)
-  and 45 (percent). `layout.h` has the rest. Pills have a dark gray outline.
+- Watch review: the buttons were approved. The user asked for a much larger
+  temperature, capitals in the wind and condition text, a thicker cloud bar in
+  color, and condition words on a row when they change.
+- Final layout: conditions 72 px (32%), title 16, 7 rows of 20. The temperature is
+  `BITHAM_42_BOLD`. The condition uses `GOTHIC_18_BOLD` on up to two lines, or
+  `GOTHIC_14_BOLD` on three. The cloud bar is x=0, w=12. Leader lines run from
+  x=49, and pills span x=54 to 197, with widths 38 (temperatures), 44 (wind) and
+  45 (percent). `layout.h` has the rest.
+- Row labels go before the pill if they fit, else after it; see `draw_label()` in
+  `chart.c`. "Now" became `NOW` to match the other text.
 - The title strip is white on black, with one dot per chart.
 - 24-hour labels are two digits (`09`, `15`).
 - The leading `~` for old data is already done, in `conditions.c`. It uses
@@ -293,7 +309,9 @@ Read first: Shared context (NWS data and Watch message), chronoscape's
    hour, derive thunder, convert units, map degrees to 8 directions.
 4. Write `location.js`: `navigator.geolocation` with a timeout, rounded to 4
    decimals, falling back to the city setting. Add the `location` capability.
-5. Write `encode.js`: the message above, including the observation merge.
+5. Write `encode.js`: the message above, including the observation merge. Write
+   `labels.js`: `shortForecast` to capitals, a full form of at most 27 characters
+   and a brief one, keeping "chance" (`CHC`) in both.
 6. Write `index.js`: refresh on `ready` and on `Request`, one in flight at a
    time, one retry on send. Add the message keys to `package.json`.
 7. Tests in Node: intervals spanning the start hour, `P1DT6H`, gaps, thunder
@@ -329,8 +347,9 @@ phases 1 and 2.
 
 1. Write `comm.c`: register callbacks before opening the inbox, and check every
    tuple's length before decoding.
-2. Persist the last message under versioned keys. `Hours` is over the 256 byte
-   limit per key, so split it. Restore at launch, before the phone answers.
+2. Decode `Labels` with `forecast_decode_labels()`. Persist the last message under
+   versioned keys. `Hours` and `Labels` can be over the 256 byte limit per key, so
+   split them. Restore at launch, before the phone answers.
 3. Pick the current row from `StartTime`, and drop past rows. Update on the hour
    while the app is open.
 4. States: `Loading…` with no saved data; each status message when there is no
@@ -370,6 +389,8 @@ of phases 1-3. Load `docs-project`.
 1. Add Clay (`configurable` capability): "Use phone location" (default on), city,
    state, units (°F and mph, or °C and km/h). A change clears caches and
    refreshes.
+   Also add "Cloud bar colors": color (default) or gray. The gray version was
+   white under 25% cover, light gray to 69%, dark gray above.
 2. Skip the refresh on launch if the saved data is under 10 minutes old. Holding
    Select forces one.
 3. Animate scrolling if it stays smooth on the watch.

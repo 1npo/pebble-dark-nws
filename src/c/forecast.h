@@ -7,10 +7,11 @@
 /* The data model. No Pebble calls, so the host tests can build it. */
 
 #define FORECAST_ROWS 49 /* the current hour and the next 48 */
-#define FORECAST_ROW_BYTES 10
+#define FORECAST_ROW_BYTES 11
 #define FORECAST_MISSING (-32768)
 #define FORECAST_MISSING_U8 255
 #define FORECAST_DIR_CALM 8
+#define FORECAST_LABELS 16
 
 #define FORECAST_FLAG_METRIC (1 << 0)
 #define FORECAST_FLAG_THUNDER_ESTIMATED (1 << 1)
@@ -34,7 +35,14 @@ typedef struct {
 	uint8_t precip;
 	uint8_t thunder;
 	uint8_t sky;
+	uint8_t label; /* index into Forecast.labels */
 } HourRow;
+
+/* Condition words for a chart row, and a version for when space is tight. */
+typedef struct {
+	char full[28];
+	char brief[14];
+} Label;
 
 typedef struct {
 	time_t start; /* the hour of rows[0] */
@@ -43,10 +51,21 @@ typedef struct {
 	char condition[32];
 	int count;
 	HourRow rows[FORECAST_ROWS];
+	int label_count;
+	Label labels[FORECAST_LABELS];
 } Forecast;
 
 /* Decode the phone's packed rows. False, with f unchanged, on a bad length. */
 bool forecast_decode_rows(Forecast *f, const uint8_t *data, size_t len);
+
+/*
+ * Decode "FULL|BRIEF" lines separated by newlines. Long text is cut, and lines
+ * past FORECAST_LABELS are ignored.
+ */
+void forecast_decode_labels(Forecast *f, const char *text);
+
+/* The label of a row where the conditions change (or of row 0), else NULL. */
+const Label *forecast_new_label(const Forecast *f, int index);
 
 /* One metric of a row, or FORECAST_MISSING. */
 int forecast_value(const HourRow *row, Metric metric);
