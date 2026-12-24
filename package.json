@@ -23,7 +23,7 @@
           "type": "font",
           "name": "FONT_TEMP_52",
           "file": "fonts/Roboto-Bold.ttf",
-          "characterRegex": "[0-9CF]"
+          "characterRegex": "[0-9]"
         }
       ]
     }

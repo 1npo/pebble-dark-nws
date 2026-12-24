@@ -8,7 +8,7 @@
 #define COND_H 79
 #define COND_MARGIN 6
 
-/* FONT_TEMP_52 has digits, C and F. The other signs are drawn. */
+/* FONT_TEMP_52 has digits only. The minus and degree signs are drawn. */
 #define TEMP_TEXT_Y (-11)
 #define TEMP_TEXT_H 62
 #define TEMP_TOP 4 /* the top of the digits themselves */
@@ -17,6 +17,7 @@
 #define TEMP_MINUS_H 5
 #define TEMP_SIGN_GAP 3
 #define TEMP_DEGREE_RADIUS 5
+#define TEMP_UNIT_Y (-6) /* level with the top of the digits */
 
 #define COND_TEXT_Y 39
 #define COND_TEXT_H 22

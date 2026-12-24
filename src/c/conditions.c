@@ -56,7 +56,7 @@ static void draw_condition(GContext *ctx)
 /* Centered: "~" if the data is old, the sign, the digits, the degree, C or F */
 static void draw_temp(GContext *ctx, int temp)
 {
-	const GFont tilde_font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+	const GFont small_font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
 	const time_t updated = s_forecast->observed ? s_forecast->observed :
 						      s_forecast->start;
 	const bool stale = time(NULL) - updated > STALE_SECS;
@@ -65,7 +65,7 @@ static void draw_temp(GContext *ctx, int temp)
 	const int middle = TEMP_TOP + TEMP_DIGIT_H / 2;
 	const int minus_w = TEMP_MINUS_W + TEMP_SIGN_GAP;
 	const int degree_w = 2 * (TEMP_DEGREE_RADIUS + TEMP_SIGN_GAP);
-	const int tilde_w = text_width("~", tilde_font);
+	const int tilde_w = text_width("~", small_font);
 	const int minuses = missing ? 2 : temp < 0;
 	char digits[8] = "";
 
@@ -74,13 +74,13 @@ static void draw_temp(GContext *ctx, int temp)
 	}
 
 	const int digits_w = missing ? 0 : text_width(digits, s_temp_font);
-	const int unit_w = text_width(unit, s_temp_font);
+	const int unit_w = text_width(unit, small_font);
 	const int width = (stale ? tilde_w + TEMP_SIGN_GAP : 0) +
 			  minuses * minus_w + digits_w + degree_w + unit_w;
 	int x = (SCREEN_W - width) / 2;
 
 	if (stale) {
-		draw_text(ctx, "~", tilde_font,
+		draw_text(ctx, "~", small_font,
 			  GRect(x, middle + ITEM_TEXT_Y, tilde_w + 2,
 				ITEM_TEXT_H),
 			  GTextAlignmentLeft);
@@ -109,8 +109,8 @@ static void draw_temp(GContext *ctx, int temp)
 	graphics_context_set_stroke_width(ctx, 1);
 	x += degree_w;
 
-	draw_text(ctx, unit, s_temp_font,
-		  GRect(x, TEMP_TEXT_Y, unit_w + 2, TEMP_TEXT_H),
+	draw_text(ctx, unit, small_font,
+		  GRect(x, TEMP_UNIT_Y, unit_w + 2, ITEM_TEXT_H),
 		  GTextAlignmentLeft);
 }
 

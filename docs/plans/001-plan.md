@@ -282,8 +282,9 @@ Built 2026-12-23 on `feat/ui`, and changed after the first watch review.
   and precipitation in a row (`GOTHIC_24_BOLD`). Chart rows shrank to 19 px so that
   7 still fit.
 - The temperature is Roboto Bold at 52 px (digits 37 px tall), bundled in
-  `resources/fonts/` under the Apache License 2.0 as `FONT_TEMP_52`, with only
-  digits, C and F. `conditions.c` draws the minus and degree signs. The condition is
+  `resources/fonts/` under the Apache License 2.0 as `FONT_TEMP_52`, digits
+  only. `conditions.c` draws the minus and degree signs, and a small raised F or C
+  in `GOTHIC_24_BOLD`. The condition is
   `GOTHIC_18`, or `GOTHIC_14` when it is too wide.
 - The title strip is white on black, with one dot per chart.
 - 24-hour labels are two digits (`09`, `15`).
