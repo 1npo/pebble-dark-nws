@@ -193,8 +193,21 @@ static void test_drop_past(void)
 	assert(f.count == 0);
 }
 
+static void test_fresh(void)
+{
+	Forecast f = { .received = 7200, .count = 3 };
+
+	assert(forecast_is_fresh(&f, 7200));
+	assert(forecast_is_fresh(&f, 7200 + 599));
+	assert(!forecast_is_fresh(&f, 7200 + 600));
+	assert(!forecast_is_fresh(&f, 7199));
+	f.count = 0;
+	assert(!forecast_is_fresh(&f, 7200));
+}
+
 int main(void)
 {
+	test_fresh();
 	test_drop_past();
 	test_phone_rows();
 	test_labels();

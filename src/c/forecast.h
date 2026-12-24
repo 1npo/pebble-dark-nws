@@ -12,6 +12,7 @@
 #define FORECAST_MISSING_U8 255
 #define FORECAST_DIR_CALM 8
 #define FORECAST_LABELS 16
+#define FORECAST_FRESH_SECS (10 * 60)
 
 #define FORECAST_FLAG_METRIC (1 << 0)
 #define FORECAST_FLAG_THUNDER_ESTIMATED (1 << 1)
@@ -70,6 +71,9 @@ void forecast_decode_labels(Forecast *f, const char *text);
  * condition then comes from that row's label. Leaves no rows if all are past.
  */
 void forecast_drop_past(Forecast *f, time_t now);
+
+/* Whether f was received recently enough not to fetch again at launch. */
+bool forecast_is_fresh(const Forecast *f, time_t now);
 
 /* The label of a row where the conditions change (or of row 0), else NULL. */
 const Label *forecast_new_label(const Forecast *f, int index);

@@ -7,11 +7,13 @@
 #include "sample.h"
 
 #define REPEAT_MS 150
+#define HOLD_MS 700
 
 static Window *s_window;
 static Layer *s_message_layer; /* covers the window when there is no data */
 static Forecast s_forecast;
 static time_t s_shown_start; /* the first hour on screen, 0 if none */
+static time_t s_hour; /* the current hour, counted from the epoch */
 
 /* What to say in the title strip, over old data. */
 static const char *note(void)
@@ -95,12 +97,21 @@ static void update(void)
 	layer_mark_dirty(s_message_layer);
 	conditions_update();
 	chart_set_note(SAMPLE_DATA ? NULL : note());
+	chart_set_gray(!SAMPLE_DATA && comm_cloud_gray());
 	chart_update(rows_past);
 }
 
 static void select_click(ClickRecognizerRef recognizer, void *context)
 {
 	chart_next();
+}
+
+/* Fetch now, however recent the forecast is. */
+static void select_hold(ClickRecognizerRef recognizer, void *context)
+{
+	if (!SAMPLE_DATA) {
+		comm_refresh();
+	}
 }
 
 static void up_click(ClickRecognizerRef recognizer, void *context)
@@ -116,6 +127,8 @@ static void down_click(ClickRecognizerRef recognizer, void *context)
 static void click_config(void *context)
 {
 	window_single_click_subscribe(BUTTON_ID_SELECT, select_click);
+	window_long_click_subscribe(BUTTON_ID_SELECT, HOLD_MS, select_hold,
+				    NULL);
 	window_single_repeating_click_subscribe(BUTTON_ID_UP, REPEAT_MS,
 						up_click);
 	window_single_repeating_click_subscribe(BUTTON_ID_DOWN, REPEAT_MS,
@@ -145,6 +158,13 @@ static void window_unload(Window *window)
 /* Move on to the new hour, and fetch its forecast. */
 static void hour_tick(struct tm *now, TimeUnits changed)
 {
+	const time_t hour = time(NULL) / 3600;
+
+	/* It is also called on subscribing, when nothing has changed. */
+	if (hour == s_hour) {
+		return;
+	}
+	s_hour = hour;
 	update();
 	comm_refresh();
 }
@@ -156,6 +176,7 @@ static void init(void)
 		sample_forecast(&s_forecast);
 	} else {
 		comm_init(&s_forecast, update);
+		s_hour = time(NULL) / 3600;
 		tick_timer_service_subscribe(HOUR_UNIT, hour_tick);
 	}
 

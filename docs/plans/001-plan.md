@@ -469,7 +469,24 @@ of phases 1-3. Load `docs-project`.
 
 ### Results
 
-_Not started._
+Built 2026-12-24 on `feat/settings-docs`. Nothing was cut.
+
+- The watch, not the phone, decides whether to fetch at launch, because only it
+  knows what it has saved. The phone sends `Ready` with a fingerprint of the
+  location and units settings; the watch sends `Request` if its forecast is 10
+  minutes old or has another fingerprint. New keys: `Ready`, `Config`,
+  `CloudGray`.
+- `SAVE_VERSION` is 2.
+- The hour tick also ran on subscribing, so every launch fetched. `hour_tick()`
+  now checks that the hour changed.
+- Holding Select for 700 ms forces a fetch.
+- Scrolling slides over 120 ms (`SCROLL_MS`).
+- Clay (`@rebble/clay`) is the one dependency; `pebble build` installs it.
+- Checked in the emulator: saving settings through `pebble emu-app-config`, both
+  unit systems, both color settings, city mode, an unknown city, settings kept
+  over a relaunch, the skipped fetch, holding Select, and scrolling to the end.
+- Not checked: the look of the settings page (no browser on this machine),
+  phone location on a real phone, and whether the animation is smooth.
 
 ## Phase 5 (optional): 144x168 watches
 

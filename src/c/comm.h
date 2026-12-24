@@ -28,3 +28,6 @@ void comm_deinit(void);
 void comm_refresh(void);
 
 CommState comm_state(void);
+
+/* The "Cloud bar colors" setting, as the phone last sent it. */
+bool comm_cloud_gray(void);

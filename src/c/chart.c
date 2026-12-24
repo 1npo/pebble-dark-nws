@@ -8,6 +8,10 @@ static const Forecast *s_forecast;
 static Metric s_metric;
 static int s_top; /* the first visible row */
 static const char *s_note;
+static bool s_gray;
+static Animation *s_anim;
+static int s_offset; /* pixels the rows are still short of s_top */
+static int s_offset_from;
 
 static const char *title(void)
 {
@@ -72,22 +76,35 @@ static void draw_title(GContext *ctx)
 	}
 }
 
+static GColor cloud_color(uint8_t sky)
+{
+	if (sky <= 12) {
+		return GColorPictonBlue;
+	}
+	if (sky <= 37) {
+		return GColorCeleste;
+	}
+	if (sky <= 62) {
+		return GColorWhite;
+	}
+	return sky <= 87 ? GColorLightGray : GColorDarkGray;
+}
+
+static GColor cloud_gray(uint8_t sky)
+{
+	if (sky < 25) {
+		return GColorWhite;
+	}
+	return sky <= 69 ? GColorLightGray : GColorDarkGray;
+}
+
 static void draw_cloud(GContext *ctx, uint8_t sky, int y)
 {
-	GColor color = GColorDarkGray;
-
 	if (sky == FORECAST_MISSING_U8) {
 		return;
 	}
-	if (sky <= 12) {
-		color = GColorPictonBlue;
-	} else if (sky <= 37) {
-		color = GColorCeleste;
-	} else if (sky <= 62) {
-		color = GColorWhite;
-	} else if (sky <= 87) {
-		color = GColorLightGray;
-	}
+
+	const GColor color = s_gray ? cloud_gray(sky) : cloud_color(sky);
 
 	graphics_context_set_fill_color(ctx, color);
 	graphics_fill_rect(ctx, GRect(CLOUD_X, y, CLOUD_W, ROW_H), 0,
@@ -263,8 +280,9 @@ static void draw_scrollbar(GContext *ctx)
 	}
 
 	const int height = track * ROWS_VISIBLE / count;
-	const int y =
-		TITLE_H + s_top * (track - height) / (count - ROWS_VISIBLE);
+	const int scrolled = s_top * ROW_H + s_offset;
+	const int y = TITLE_H + scrolled * (track - height) /
+					((count - ROWS_VISIBLE) * ROW_H);
 
 	graphics_context_set_stroke_color(ctx, COLOR_LINE);
 	graphics_draw_line(ctx, GPoint(SCROLLBAR_X + 1, TITLE_H),
@@ -279,13 +297,64 @@ static void update_proc(Layer *layer, GContext *ctx)
 	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
 	const Range range = scale_range(s_forecast, s_metric);
 
-	draw_title(ctx);
+	/* In mid-scroll, parts of a row show at the top and bottom. */
+	const int scrolled = s_top * ROW_H + s_offset;
+	const int end = scrolled + ROWS_VISIBLE * ROW_H;
+
 	graphics_context_set_text_color(ctx, GColorBlack);
-	for (int i = 0; i < ROWS_VISIBLE && s_top + i < s_forecast->count;
+	for (int i = scrolled / ROW_H; i * ROW_H < end && i < s_forecast->count;
 	     i++) {
-		draw_row(ctx, font, range, s_top + i, TITLE_H + i * ROW_H);
+		draw_row(ctx, font, range, i, TITLE_H + i * ROW_H - scrolled);
 	}
 	draw_scrollbar(ctx);
+	/* Last, to cover a row that is scrolling out. */
+	draw_title(ctx);
+}
+
+static void stop_scroll(void)
+{
+	if (s_anim) {
+		animation_unschedule(s_anim);
+		s_anim = NULL;
+	}
+	s_offset = 0;
+}
+
+static void scroll_step(Animation *anim, const AnimationProgress progress)
+{
+	s_offset = s_offset_from * (ANIMATION_NORMALIZED_MAX - (int)progress) /
+		   ANIMATION_NORMALIZED_MAX;
+	layer_mark_dirty(s_layer);
+}
+
+static const AnimationImplementation SCROLL_ANIMATION = {
+	.update = scroll_step,
+};
+
+static void scroll_stopped(Animation *anim, bool finished, void *context)
+{
+	if (finished) {
+		s_anim = NULL;
+		s_offset = 0;
+		layer_mark_dirty(s_layer);
+	}
+}
+
+/* Slide the rows into place from offset pixels away. */
+static void start_scroll(int offset)
+{
+	stop_scroll();
+	s_anim = animation_create();
+	if (!s_anim) {
+		return;
+	}
+	s_offset = s_offset_from = offset;
+	animation_set_duration(s_anim, SCROLL_MS);
+	animation_set_curve(s_anim, AnimationCurveEaseOut);
+	animation_set_implementation(s_anim, &SCROLL_ANIMATION);
+	animation_set_handlers(
+		s_anim, (AnimationHandlers){ .stopped = scroll_stopped }, NULL);
+	animation_schedule(s_anim);
 }
 
 void chart_next(void)
@@ -310,7 +379,11 @@ void chart_scroll(int rows)
 	const int top = clamp_top(s_top + rows);
 
 	if (top != s_top) {
+		/* From wherever an unfinished scroll has got to. */
+		const int offset = (s_top - top) * ROW_H + s_offset;
+
 		s_top = top;
+		start_scroll(offset);
 		layer_mark_dirty(s_layer);
 	}
 }
@@ -321,8 +394,15 @@ void chart_set_note(const char *note)
 	layer_mark_dirty(s_layer);
 }
 
+void chart_set_gray(bool gray)
+{
+	s_gray = gray;
+	layer_mark_dirty(s_layer);
+}
+
 void chart_update(int rows_past)
 {
+	stop_scroll();
 	/* At the top, stay on now. */
 	if (s_top > 0) {
 		s_top -= rows_past;
@@ -342,5 +422,6 @@ void chart_load(Layer *parent, const Forecast *forecast)
 
 void chart_unload(void)
 {
+	stop_scroll();
 	layer_destroy(s_layer);
 }

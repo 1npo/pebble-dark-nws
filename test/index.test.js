@@ -38,7 +38,16 @@ function run(options) {
 	var phone = fake.start(options);
 	phone.fire('ready');
 	assert.strictEqual(phone.sent.length, 1);
+	assert.strictEqual(phone.sent[0].Ready, 1);
+	assert.strictEqual(phone.urls.length, 0, 'nothing is fetched until asked');
+	phone.sent = [];
+	request(phone);
+	assert.strictEqual(phone.sent.length, 1);
 	return phone;
+}
+
+function request(phone) {
+	phone.fire('appmessage', { payload: { Request: 1 } });
 }
 
 var phone = run({ position: here, respond: nws([10, 10, 10]) });
@@ -60,7 +69,7 @@ assert(size < 2048, size);
 
 // A second request uses the cached point.
 var before = phone.urls.length;
-phone.fire('appmessage', { payload: { Request: 1 } });
+request(phone);
 assert.strictEqual(phone.sent.length, 2);
 assert(!phone.urls.slice(before).some(function (u) { return u.indexOf('/points/') >= 0; }));
 
@@ -108,5 +117,60 @@ assert(phone.urls.some(function (u) { return u.indexOf('/points/39.7,-104.9') >=
 phone = run({ position: here, respond: nws([10, 10, 10], geocoder),
 	settings: { UsePhone: false, City: 'Denver', State: 'CO' } });
 assert(phone.urls[0].indexOf('tigerweb') >= 0);
+
+// Settings: the page opens, and saving it applies them.
+function save(phone, values) {
+	var response = {};
+	Object.keys(values).forEach(function (k) { response[k] = { value: values[k] }; });
+	phone.sent = [];
+	phone.urls.length = 0;
+	phone.fire('webviewclosed', { response: encodeURIComponent(JSON.stringify(response)) });
+}
+
+phone = run({ position: here, respond: nws([10, 10, 10]) });
+var first = phone.sent[0];
+assert.strictEqual(first.Flags & 1, 0);
+assert.strictEqual(first.CloudGray, 0);
+phone.fire('showConfiguration');
+assert.strictEqual(phone.opened, 'data:settings');
+
+// Colors alone need no fetch.
+save(phone, { CloudColors: 'gray' });
+assert.deepStrictEqual(phone.sent, [{ CloudGray: 1 }]);
+assert.strictEqual(phone.urls.length, 0);
+
+// New units fetch again, resolving the point afresh, under a new fingerprint.
+save(phone, { CloudColors: 'gray', Units: 'si' });
+assert.strictEqual(phone.sent.length, 2);
+assert.strictEqual(phone.sent[1].Flags & 1, 1);
+assert.strictEqual(phone.sent[1].CloudGray, 1);
+assert.notStrictEqual(phone.sent[1].Config, first.Config);
+assert(phone.urls.some(function (u) { return u.indexOf('/points/') >= 0; }));
+
+// The settings survive a restart: Ready carries the same fingerprint.
+var saved = { Units: 'si', UsePhone: false, City: 'Denver', State: 'CO' };
+var fetched = run({ respond: nws([10, 10, 10], geocoder), settings: saved }).sent[0];
+var restarted = fake.start({ now: now, settings: saved, respond: nws([10, 10, 10]) });
+restarted.fire('ready');
+assert.strictEqual(restarted.sent[0].Config, fetched.Config);
+
+// Saving while a fetch is running drops its result and fetches once more.
+var held = [];
+phone = fake.start({ now: now, position: here, respond: nws([10, 10, 10]) });
+var Real = global.XMLHttpRequest;
+global.XMLHttpRequest = function () {
+	var xhr = new Real();
+	var send = xhr.send;
+	xhr.send = function () {
+		var self = this;
+		held.push(function () { send.call(self); });
+	};
+	return xhr;
+};
+request(phone);
+save(phone, { Units: 'si' });
+while (held.length) held.shift()();
+assert.strictEqual(phone.sent.length, 2); // the colors, then one forecast
+assert.strictEqual(phone.sent[1].Flags & 1, 1);
 
 process.stdout.write('ok\n');
