@@ -29,11 +29,11 @@ The screenshots come from the emulator with sample values.
 
 ## Build and install
 
-You need the [Pebble SDK](https://developer.repebble.com), a Pebble Time 2 paired with the Pebble phone app, and the font files `IosevkaTermNerdFont-Regular.ttf` and `IosevkaTermNerdFont-Bold.ttf`, which are not in this repository. Take them from `IosevkaTerm.zip` on the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads).
+You need the [Pebble SDK](https://developer.repebble.com), a Pebble Time 2 paired with the Pebble phone app, and the font file `IosevkaTermNerdFont-Bold.ttf`, which is not in this repository. Take it from `IosevkaTerm.zip` on the [Nerd Fonts downloads page](https://www.nerdfonts.com/font-downloads).
 
 ```sh
 mkdir -p resources/fonts
-cp <path to>/IosevkaTermNerdFont-{Regular,Bold}.ttf resources/fonts/
+cp <path to>/IosevkaTermNerdFont-Bold.ttf resources/fonts/
 pebble login --cloudpebble     # once
 env -u CFLAGS pebble build     # drops host CFLAGS, which the ARM compiler rejects
 pebble install --cloudpebble   # sends it to your watch through your phone
@@ -64,7 +64,7 @@ For developers, in the [developer guide](docs/developer-guide.md):
 ## Acknowledgements
 
 - The design follows [Dark Sky](https://nightingaledvs.com/dark-sky-weather-data-viz/)'s hourly view.
-- All text is set in [Iosevka](https://github.com/be5invis/Iosevka) by Renzhi Li (aka Belleve Invis), in the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) IosevkaTerm build, used under the SIL Open Font License, Version 1.1.
+- The temperature is set in [Iosevka](https://github.com/be5invis/Iosevka) by Renzhi Li (aka Belleve Invis), in the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) IosevkaTerm build, used under the SIL Open Font License, Version 1.1.
 - Weather comes from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), and city lookup from the US Census Bureau's TIGERweb.
 - This project was built with assistance from Claude.
 

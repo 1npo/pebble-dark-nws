@@ -2,7 +2,6 @@
 #include "icons.h"
 #include "layout.h"
 #include "scale.h"
-#include "typeface.h"
 
 static Layer *s_layer;
 static const Forecast *s_forecast;
@@ -44,8 +43,8 @@ static void draw_title(GContext *ctx)
 	graphics_fill_rect(ctx, GRect(0, 0, SCREEN_W, TITLE_H), 0, GCornerNone);
 	graphics_context_set_text_color(ctx, COLOR_TITLE_FG);
 	graphics_draw_text(
-		ctx, title(), typeface(FACE_TITLE),
-		GRect(TITLE_X, TITLE_TEXT_Y, first_dot - TITLE_X, ROW_TEXT_H),
+		ctx, title(), fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD),
+		GRect(TITLE_X, TITLE_TEXT_Y, first_dot - TITLE_X, TITLE_H),
 		GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
 
 	graphics_context_set_fill_color(ctx, COLOR_TITLE_FG);
@@ -126,8 +125,8 @@ static void draw_pill(GContext *ctx, GFont font, const HourRow *row, GRect pill)
 {
 	const int value = forecast_value(row, s_metric);
 	const char *fmt = "%d%%";
-	GRect text = GRect(pill.origin.x, pill.origin.y + PILL_TEXT_Y,
-			   pill.size.w, ROW_TEXT_H);
+	GRect text = GRect(pill.origin.x, pill.origin.y - 3, pill.size.w,
+			   ROW_TEXT_H);
 	char buf[8];
 
 	if (s_metric == METRIC_TEMP || s_metric == METRIC_DEWPOINT) {
@@ -183,7 +182,7 @@ static int label_width(const char *text, GFont font)
  */
 static int draw_label(GContext *ctx, const Label *label, int pill_left, int y)
 {
-	const GFont font = typeface(FACE_LABEL);
+	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
 	const int room = pill_left - LABEL_GAP - LINE_X;
 
 	if (!label) {
@@ -244,7 +243,7 @@ static void draw_row(GContext *ctx, GFont font, Range range, int index, int y)
 
 static void update_proc(Layer *layer, GContext *ctx)
 {
-	const GFont font = typeface(FACE_ROW);
+	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
 	const Range range = scale_range(s_forecast, s_metric);
 
 	draw_title(ctx);

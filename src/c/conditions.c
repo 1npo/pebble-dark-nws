@@ -1,11 +1,11 @@
 #include "conditions.h"
 #include "icons.h"
 #include "layout.h"
-#include "typeface.h"
 
 #define STALE_SECS (2 * 60 * 60)
 
 static Layer *s_layer;
+static GFont s_temp_font;
 static const Forecast *s_forecast;
 
 static GSize text_size(const char *text, GFont font)
@@ -37,37 +37,26 @@ static void format(char *buf, size_t size, const char *fmt, int value)
 	}
 }
 
-/* One line, in the largest of three sizes that holds it. */
+/* One line, in a smaller font if it is too wide. */
 static void draw_condition(GContext *ctx)
 {
-	static const struct {
-		Face face;
-		int size;
-		int y;
-	} choices[] = {
-		{ FACE_CONDITION, 18, COND_TEXT_Y },
-		{ FACE_CONDITION_SMALL, 14, COND_TEXT_Y + 2 },
-		{ FACE_LABEL, 12, COND_TEXT_Y + 4 },
-	};
 	const int width = SCREEN_W - 2 * COND_MARGIN;
-	const int last = ARRAY_LENGTH(choices) - 1;
-	int i = 0;
+	GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_18);
+	int y = COND_TEXT_Y;
 
-	while (i < last &&
-	       text_size(s_forecast->condition, typeface(choices[i].face)).h >
-		       choices[i].size * 3 / 2) {
-		i++;
+	if (text_size(s_forecast->condition, font).h > COND_TEXT_H) {
+		font = fonts_get_system_font(FONT_KEY_GOTHIC_14);
+		y += 3;
 	}
-	draw_text(ctx, s_forecast->condition, typeface(choices[i].face),
-		  GRect(COND_MARGIN, choices[i].y, width, COND_TEXT_H),
+	draw_text(ctx, s_forecast->condition, font,
+		  GRect(COND_MARGIN, y, width, COND_TEXT_H),
 		  GTextAlignmentCenter);
 }
 
 /* Centered: "~" if the data is old, the sign, the digits, the degree, C or F */
 static void draw_temp(GContext *ctx, int temp)
 {
-	const GFont small_font = typeface(FACE_ITEM);
-	const GFont temp_font = typeface(FACE_TEMP);
+	const GFont small_font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
 	const time_t updated = s_forecast->observed ? s_forecast->observed :
 						      s_forecast->start;
 	const bool stale = time(NULL) - updated > STALE_SECS;
@@ -84,7 +73,7 @@ static void draw_temp(GContext *ctx, int temp)
 		snprintf(digits, sizeof(digits), "%d", abs(temp));
 	}
 
-	const int digits_w = missing ? 0 : text_width(digits, temp_font);
+	const int digits_w = missing ? 0 : text_width(digits, s_temp_font);
 	const int unit_w = text_width(unit, small_font);
 	const int width = (stale ? tilde_w + TEMP_SIGN_GAP : 0) +
 			  minuses * minus_w + digits_w + degree_w + unit_w;
@@ -107,7 +96,7 @@ static void draw_temp(GContext *ctx, int temp)
 		x += minus_w;
 	}
 
-	draw_text(ctx, digits, temp_font,
+	draw_text(ctx, digits, s_temp_font,
 		  GRect(x, TEMP_TEXT_Y, digits_w + 2, TEMP_TEXT_H),
 		  GTextAlignmentLeft);
 	x += digits_w;
@@ -128,7 +117,7 @@ static void draw_temp(GContext *ctx, int temp)
 /* Dew point, wind and precipitation, centered as a group. */
 static void draw_items(GContext *ctx, const HourRow *row)
 {
-	const GFont font = typeface(FACE_ITEM);
+	const GFont font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
 	const int icon_w = ICON_SIZE + ITEM_ICON_GAP;
 	const int wind = forecast_value(row, METRIC_WIND);
 	char text[3][12];
@@ -195,6 +184,8 @@ static void update_proc(Layer *layer, GContext *ctx)
 void conditions_load(Layer *parent, const Forecast *forecast)
 {
 	s_forecast = forecast;
+	s_temp_font = fonts_load_custom_font(
+		resource_get_handle(RESOURCE_ID_FONT_TEMP_50));
 	s_layer = layer_create(GRect(0, 0, SCREEN_W, COND_H));
 	layer_set_update_proc(s_layer, update_proc);
 	layer_add_child(parent, s_layer);
@@ -203,4 +194,5 @@ void conditions_load(Layer *parent, const Forecast *forecast)
 void conditions_unload(void)
 {
 	layer_destroy(s_layer);
+	fonts_unload_custom_font(s_temp_font);
 }

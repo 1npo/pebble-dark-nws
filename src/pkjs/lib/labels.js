@@ -1,8 +1,8 @@
 // NWS condition wording, shortened for the watch. All results are capitals
 // without hyphens or slashes.
 var FULL_MAX = 27;      // a chart row's long form
-var BRIEF_MAX = 8;      // its short form: 8 characters fill the watch's column
-var CONDITION_MAX = 31; // the current condition, on one line at the smallest size
+var BRIEF_MAX = 8;      // its short form, no wider than "CHC RAIN" on the watch
+var CONDITION_MAX = 39; // the current condition
 var CONDITION_FITS = 28;
 
 // Applied one at a time, only until the text is short enough.
@@ -26,23 +26,23 @@ var SHORTER = [
 
 // What is falling or in the air, worst first: [pattern, alone, after "CHC "].
 var WEATHER = [
-	[/TORNADO|FUNNEL|WATER ?SPOUT/, 'TORNADO', 'TORN'],
-	[/HURRICANE/, 'HURCN', 'HURR'],
-	[/TROPICAL/, 'TROPICAL', 'TROP'],
-	[/THUNDER|T ?STORM/, 'STORMS', 'TSTM'],
-	[/BLIZZARD/, 'BLIZZARD', 'SNOW'],
+	[/TORNADO|FUNNEL|WATER ?SPOUT/, 'TORNADO', 'TOR'],
+	[/HURRICANE/, 'HURCN', 'HUR'],
+	[/TROPICAL/, 'TROPICAL', 'TRP'],
+	[/THUNDER|T ?STORM/, 'STORMS', 'STM'],
+	[/BLIZZARD/, 'BLIZZARD', 'SNW'],
 	[/FREEZING (RAIN|DRIZZLE|SPRAY)/, 'FRZ RAIN', 'ICE'],
 	[/SLEET|ICE PELLETS|HAIL/, 'SLEET', 'ICE'],
 	[/WINTRY MIX|(RAIN|DRIZZLE).*SNOW|SNOW.*(RAIN|DRIZZLE)/, 'MIX', 'MIX'],
-	[/FLURRIES/, 'FLURRIES', 'SNOW'],
-	[/SNOW/, 'SNOW', 'SNOW'],
+	[/FLURRIES/, 'FLURRIES', 'SNW'],
+	[/SNOW/, 'SNOW', 'SNW'],
 	[/RAIN SHOWERS|SHOWERS/, 'SHWRS', 'RAIN'],
 	[/DRIZZLE/, 'DRIZZLE', 'DRZL'],
 	[/RAIN/, 'RAIN', 'RAIN'],
 	[/FOG|MIST/, 'FOG', 'FOG'],
-	[/SMOKE/, 'SMOKE', 'SMOK'],
-	[/HAZE/, 'HAZE', 'HAZE'],
-	[/DUST|SAND/, 'DUST', 'DUST'],
+	[/SMOKE/, 'SMOKE', 'SMK'],
+	[/HAZE/, 'HAZE', 'HAZ'],
+	[/DUST|SAND/, 'DUST', 'DST'],
 	[/FROST/, 'FROST', 'FRST']
 ];
 
@@ -53,7 +53,7 @@ var SKY = [
 	[/MOSTLY CLOUDY/, 'M CLDY'],
 	[/PARTLY SUNNY/, 'P SUNNY'],
 	[/PARTLY CLOUDY/, 'P CLDY'],
-	[/OVERCAST/, 'OVERCAST'],
+	[/OVERCAST/, 'OVRCST'],
 	[/CLOUDY/, 'CLOUDY'],
 	[/SUNNY/, 'SUNNY'],
 	[/CLEAR/, 'CLEAR'],
